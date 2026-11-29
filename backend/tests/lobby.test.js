@@ -646,3 +646,41 @@ test('expired posts are removed from the hall and cannot be claimed', async () =
     assert.equal(expiredClaim.status, 404);
     assert.equal(expiredClaim.body.code, 40400);
 });
+
+test('concurrent duplicate claims by the same user remain idempotent', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    const id = (await createLobby(alice.access_token)).body.data.id;
+    const [first, second] = await Promise.all([
+        claim(bob.access_token, id),
+        claim(bob.access_token, id),
+    ]);
+    assert.equal(first.status, 200, JSON.stringify(first.body));
+    assert.equal(second.status, 200, JSON.stringify(second.body));
+    assert.equal(first.body.data.claimed_at, second.body.data.claimed_at);
+    const lobby = await request('GET', `/api/v1/lobbies/${id}`, { token: alice.access_token });
+    assert.equal(lobby.body.data.claim_count, 1);
+    assert.equal(lobby.body.data.current_players, 4);
+    assert.equal(lobby.body.data.team_size, 5);
+});
+
+test('different users may concurrently claim the shared code but do not fill the roster', async () => {
+    const alice = await register('alice');
+    const bob = await register('bob');
+    const carol = await register('carol');
+    const id = (await createLobby(alice.access_token)).body.data.id;
+    const [first, second] = await Promise.all([
+        claim(bob.access_token, id),
+        claim(carol.access_token, id),
+    ]);
+    assert.equal(first.status, 200, JSON.stringify(first.body));
+    assert.equal(second.status, 200, JSON.stringify(second.body));
+    const lobby = await request('GET', `/api/v1/lobbies/${id}`, { token: alice.access_token });
+    assert.equal(lobby.body.data.claim_count, 2);
+    assert.equal(lobby.body.data.current_players, 4);
+    assert.equal(lobby.body.data.team_size, 5);
+    assert.deepEqual(
+        lobby.body.data.claimants.map((claimant) => claimant.username).sort(),
+        ['bob', 'carol']
+    );
+});

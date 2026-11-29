@@ -487,13 +487,18 @@ function claimLobby(user, value) {
         throw errors.conflict('This team is already full');
     }
 
-    const claimedAt = existing ? existing.claimed_at : new Date().toISOString();
+    let claimedAt = existing ? existing.claimed_at : new Date().toISOString();
     if (!existing) {
-        db.prepare(
-            `INSERT INTO lobby_claims (lobby_id, user_id, claimed_at, status)
+        // Concurrent duplicate submissions must converge on the same claim.
+        // Multiple *different* users may still claim the shared code by design;
+        // this INSERT OR IGNORE only protects the same user's primary key.
+        const inserted = db.prepare(
+            `INSERT OR IGNORE INTO lobby_claims (lobby_id, user_id, claimed_at, status)
              VALUES (?, ?, ?, 'claimed')`
         ).run(lobby.id, user.id, claimedAt);
-        touchLobby(lobby.id, claimedAt);
+        const finalClaim = claimRow(lobby.id, user.id);
+        if (finalClaim?.claimed_at) claimedAt = finalClaim.claimed_at;
+        if (inserted.changes) touchLobby(lobby.id, claimedAt);
     }
 
     return {

@@ -42,6 +42,11 @@ test('normalizes a parsed demo into modules, findings and key rounds', () => {
     assert.equal(modules.death_context.metrics.untraded_deaths, 1);
     assert.equal(modules.utility.metrics.self_flashes, 1);
     assert.equal(modules.utility.metrics.team_flashes, 1);
+    const selfFlash = details.findings.find((finding) => finding.rule_id === 'self_flash');
+    assert.ok(selfFlash);
+    assert.ok(selfFlash.evidence_ids.includes('blind_0001'));
+    assert.ok(selfFlash.evidence_ids.includes('blind_0002'));
+    assert.match(selfFlash.observation, /同颗闪记录/);
     assert.equal(modules.economy.metrics.buy_types.eco, 1);
     assert.equal(modules.movement.status, 'completed');
     assert.ok(modules.movement.metrics.mean_horizontal_speed > 0);

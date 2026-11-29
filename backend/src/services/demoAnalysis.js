@@ -206,39 +206,105 @@ function deathFindings(payload, targetId) {
     return findings;
 }
 
+function flashGroups(payload) {
+    const blinds = (payload.blinds || [])
+        .filter((blind) => Number(blind.duration) > 0)
+        .sort((a, b) => Number(a.round_num) - Number(b.round_num) || Number(a.tick) - Number(b.tick));
+    const groups = [];
+    for (const blind of blinds) {
+        const tick = Number(blind.tick);
+        const roundNum = Number(blind.round_num);
+        const attacker = String(blind.attacker_steamid || '');
+        let group = groups.find((item) =>
+            item.round_num === roundNum &&
+            item.attacker_steamid === attacker &&
+            Number.isFinite(tick) &&
+            Number.isFinite(item.anchor_tick) &&
+            Math.abs(tick - item.anchor_tick) <= 64
+        );
+        if (!group) {
+            group = {
+                key: `${roundNum}:${attacker}:${tick}`,
+                round_num: roundNum,
+                attacker_steamid: attacker,
+                attacker_name: blind.attacker_name || '',
+                attacker_side: blind.attacker_side || null,
+                anchor_tick: tick,
+                blinds: []
+            };
+            groups.push(group);
+        }
+        group.blinds.push(blind);
+        group.anchor_tick = tick;
+    }
+    return groups;
+}
+
 function flashFindings(payload, targetId) {
     const findings = [];
-    for (const blind of payload.blinds || []) {
-        if (!(Number(blind.duration) > 0)) continue;
+    for (const group of flashGroups(payload)) {
+        if (group.attacker_steamid !== targetId) continue;
+        const effects = { enemies: [], teammates: [], self: [] };
+        for (const blind of group.blinds) {
+            const effect = {
+                event_id: blind.event_id,
+                victim_steamid: blind.victim_steamid,
+                victim_name: blind.victim_name || '未知玩家',
+                duration: Number(blind.duration) || 0
+            };
+            if (blind.victim_steamid === targetId) effects.self.push(effect);
+            else if (blind.attacker_side && blind.victim_side && blind.attacker_side === blind.victim_side) {
+                effects.teammates.push(effect);
+            } else {
+                effects.enemies.push(effect);
+            }
+        }
+        if (!effects.self.length && !effects.teammates.length) continue;
+        const evidenceIds = group.blinds.map((blind) => blind.event_id);
+        const enemyText = effects.enemies.length
+            ? effects.enemies.map((item) => `${item.victim_name} ${round(item.duration)} 秒`).join('、')
+            : '无记录';
+        const teammateText = effects.teammates.length
+            ? effects.teammates.map((item) => `${item.victim_name} ${round(item.duration)} 秒`).join('、')
+            : '无记录';
+        const selfText = effects.self.length
+            ? effects.self.map((item) => `${round(item.duration)} 秒`).join('、')
+            : '无记录';
+        const context = `同颗闪记录：敌人 ${enemyText}；队友 ${teammateText}；自身 ${selfText}。`;
+        const caution = effects.enemies.length
+            ? '同一颗闪也致盲了敌人，不能仅凭自闪/队友闪时长判定坏操作。'
+            : '没有记录到敌人被致盲，仍需结合投掷位置、时机和队友沟通判断。';
         const base = {
-            round_num: blind.round_num ?? null,
-            tick: blind.tick ?? null,
-            evidence_ids: [blind.event_id],
+            round_num: group.round_num,
+            tick: Number.isFinite(group.anchor_tick) ? group.anchor_tick : null,
+            evidence_ids: evidenceIds,
             classification: 'review_candidate'
         };
-        if (blind.attacker_steamid === targetId && blind.victim_steamid === targetId) {
+        if (effects.self.length) {
+            const selfDuration = Math.max(...effects.self.map((item) => item.duration));
             findings.push({
                 ...base,
-                finding_id: `self_flash:${blind.event_id}`,
+                finding_id: `self_flash:${group.key}`,
                 rule_id: 'self_flash',
                 rule_version: VERSION,
-                observation: `自身被自己的闪光影响 ${round(blind.duration)} 秒`,
-                review_prompt: '回看投掷角度、背闪时机与是否站在自己的闪线内。'
+                observation: `自身被自己的闪光影响 ${round(selfDuration)} 秒。${context}${caution}`,
+                review_prompt: '回看投掷位置、背闪、反弹角度与队伍站位；自闪只说明受到了闪光影响，不等于一定是坏操作。'
             });
-        } else if (blind.attacker_steamid === targetId && blind.attacker_side === blind.victim_side) {
+        }
+        if (effects.teammates.length) {
+            const teammateDuration = Math.max(...effects.teammates.map((item) => item.duration));
             findings.push({
                 ...base,
-                finding_id: `team_flash:${blind.event_id}`,
+                finding_id: `team_flash:${group.key}`,
                 rule_id: 'team_flash',
                 rule_version: VERSION,
-                observation: `队友 ${blind.victim_name || ''} 被闪光影响 ${round(blind.duration)} 秒`.trim(),
-                review_prompt: '回看投掷前的沟通、队友站位与是否应该改为其他道具。'
+                observation: `队友被闪光影响 ${round(teammateDuration)} 秒。${context}${caution}`,
+                review_prompt: '回看投掷前的沟通、队友站位与同一颗闪的敌人/队友效果，不要只看单一 victim 的 duration。'
             });
         }
     }
     return findings;
 }
-
 function openingFinding(payload, targetId) {
     const findings = [];
     const byRound = new Map();
