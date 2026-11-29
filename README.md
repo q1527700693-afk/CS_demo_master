@@ -32,6 +32,64 @@ Not implemented yet:
 - Exact smoke line-of-sight, pre-aim scoring and voice-comms understanding
 - A true pickup/drop event log (weapon changes are sampled from snapshots; they are not proof of intent)
 
+## Recent Changes
+
+> **Maintenance rule:** every code commit must update this section with what
+> changed, which API/database contracts were affected, and what tests or smoke
+> checks were run. A code commit without a README update is considered
+> incomplete.
+
+### Flash evidence context and concurrent claims
+
+- `flashFindings` now groups blind records that belong to the same flash
+  (same round/attacker and a bounded tick window), instead of treating each
+  `blind_*` record as an isolated mistake.
+- Every `self_flash` / `team_flash` finding carries all blind evidence IDs from
+  that flash and states the enemy/teammate/self effects and durations.
+- A self-flash alone is explicitly marked as context requiring review; the AI
+  prompt forbids concluding that it was a bad play without the grouped effects.
+- Death snapshot `sampled_tick` values are checked against the death tick; a
+  lag greater than 8 ticks adds a data-quality warning and prevents direct
+  reload/utility attribution.
+- Same-user concurrent lobby claims are idempotent at the database write.
+  Multiple different users may still claim the shared code by design; the
+  declared roster stays `current_players / team_size`.
+- Added concurrent duplicate-claim, different-user claim and owner-permission
+  tests.
+
+### Secure Demo showcase snapshot API
+
+- Added `GET/PUT /api/v1/users/me/demo-showcase` and public
+  `GET /api/v1/users/:userId/demo-showcase`.
+- Added `demo_showcases` storage with server-generated snapshots.
+- The server verifies analysis ownership/completion, requires a completed AI
+  report for AI mode, rejects client-submitted snapshot data, returns
+  `Cache-Control: no-store`, and revokes the showcase when the source analysis
+  is deleted.
+- Existing report, evidence, AI and Dust2 tactical contracts are unchanged.
+
+### Dust2 tactical engine and weapon highlights
+
+- Added the Dust2 knowledge base, rule engine, CT defense profile, rotation
+  analysis, per-round site recommendations, post-round review and weapon/economy
+  highlights.
+- Added the tactical-analysis report tab and additive `/teams` and
+  `/dust2-summary` APIs.
+- Low-cost/off-meta weapon impact is aggregated **per player**, with a
+  transparent weapon-impact score and sampled weapon transitions.
+- See the detailed
+  [Dust2 Tactical Engine section](#dust2-tactical-engine--dust2-战术引擎) and
+  [docs/weapon-economy-highlights.md](docs/weapon-economy-highlights.md).
+
+### Commit checklist
+
+```text
+[ ] What changed is described above.
+[ ] Affected API/schema/deployment changes are documented.
+[ ] Tests or live smoke checks are reported.
+[ ] Known limitations are stated.
+```
+
 ## Demo File Analysis
 
 `POST /api/v1/demo-analyses` takes a raw CS2 demo (multipart `file`, up to 512 MiB)
