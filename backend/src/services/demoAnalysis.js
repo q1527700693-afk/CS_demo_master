@@ -629,8 +629,16 @@ function normalize(payload, options = {}) {
         { team_id: 'counter_terrorist', name: 'Counter-Terrorist', score: score['counter-terrorist'] }
     ];
     const keyRoundList = keyRounds(summaries, findings, targetId);
+    const laggedSnapshots = snapshotEvents.filter((snapshot) =>
+        Number.isFinite(Number(snapshot.tick)) &&
+        Number.isFinite(Number(snapshot.sampled_tick)) &&
+        Math.abs(Number(snapshot.sampled_tick) - (Number(snapshot.tick) - 1)) > 8
+    );
     const demoWarnings = [
         ...(payload.warnings || []),
+        ...(laggedSnapshots.length
+            ? [`死亡快照采样延迟: ${laggedSnapshots.length} 条快照的 sampled_tick 与死亡 tick 相差超过 8 ticks；相关换弹/道具结论只能回看，不能直接归因。`]
+            : []),
         ...(payload.truncated?.length ? [`解析截断: ${[...new Set(payload.truncated)].join(', ')}`] : [])
     ];
     const details = {
