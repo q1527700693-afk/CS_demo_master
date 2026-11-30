@@ -251,6 +251,7 @@ export function reviewFocus(
     .filter((f) => {
       if (!reviewRules[f.rule_id]) return false
       if (!['team_flash', 'self_flash'].includes(f.rule_id)) return true
+      if (f.evidence_ids.length > 1) return true
       const e = f.evidence_ids.map((id) => index.get(id)).find(Boolean)
       const duration = e?.data.record?.duration ?? e?.data.duration_seconds
       return typeof duration !== 'number' || duration >= MIN_EFFECTIVE_BLIND_SECONDS
@@ -259,9 +260,11 @@ export function reviewFocus(
       const event = f.evidence_ids.map((id) => index.get(id)).find(Boolean)
       const copy = reviewRules[f.rule_id]
       const duration = event?.data.record?.duration
-      let observation = f.observation
+      let observation = f.observation.replace('同颗闪记录', '疑似同一颗闪的记录')
       if (
         (f.rule_id === 'team_flash' || f.rule_id === 'self_flash') &&
+        f.evidence_ids.length === 1 &&
+        !f.observation.includes('同颗闪记录') &&
         typeof duration === 'number'
       ) {
         const victim = event?.data.record?.victim_name
@@ -328,11 +331,21 @@ export function eventSentence(e: ReplayEvent) {
     return `${name('attacker_name')} ${combatRelation(r) === 'team' ? '误杀队友' : combatRelation(r) === 'self' ? '自杀' : '击杀'} ${name('victim_name')} · ${weaponName(r.weapon)}${r.headshot === true ? ' · 爆头' : ''}`
   if (e.type === 'damage')
     return `${name('attacker_name')} → ${name('victim_name')} · ${valueText(r.dmg_health, 0)} 原始伤害 · ${weaponName(r.weapon)}`
-  if (e.type === 'blind')
-    return `${name('attacker_name')} → ${name('victim_name')} · 致盲 ${valueText(r.duration, 2)} 秒`
+  if (e.type === 'blind') {
+    const relation = { self: '自身', team: '队友', enemy: '敌人', unknown: '阵营未知' }[
+      combatRelation(r)
+    ]
+    return `${name('attacker_name')} → ${name('victim_name')}（${relation}） · 致盲 ${valueText(r.duration, 2)} 秒`
+  }
   if (e.type === 'weapon_fire') return `${name('name')} · ${weaponName(r.weapon)}`
-  if (e.type === 'death_context')
-    return `阵亡时持有${weaponName(e.data.active_weapon)}${e.data.is_reloading === true ? ' · 换弹中' : ''}`
+  if (e.type === 'death_context') {
+    const sample = e.data.sampled_tick
+    const timing =
+      typeof sample === 'number' && Number.isFinite(sample)
+        ? `快照 tick ${sample} · 相差 ${Math.abs(e.tick - sample)} tick`
+        : '采样时刻未知'
+    return `死亡 tick ${e.tick} · ${timing} · 快照武器：${weaponName(e.data.active_weapon)}${e.data.is_reloading === true ? ' · 快照中正在换弹' : ''}`
+  }
   if (e.type === 'bomb_action') {
     const labels: Record<string, string> = {
       bomb_planted: '安放炸弹',

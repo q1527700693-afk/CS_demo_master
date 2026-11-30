@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import type { AiCoachReport } from './contracts'
+import EvidenceDetails from './EvidenceDetails.vue'
+import type { AiCoachReport, ReplayEvent } from './contracts'
 
 const props = defineProps<{
+  events: ReplayEvent[]
   ai: AiCoachReport | null
   loading: boolean
   error: string
@@ -11,6 +13,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ generate: []; reanalyze: [] }>()
 
+const byId = computed(() => new Map(props.events.map((event) => [event.event_id, event])))
 const categoryLabels: Record<string, string> = {
   utility: '道具',
   aim: '枪法',
@@ -94,10 +97,7 @@ const showGenerate = computed(() => !props.ai || props.ai.ai_status === 'not_gen
             </div>
             <h4>{{ area.title }}</h4>
             <p>{{ area.explanation }}</p>
-            <div class="ai-evidence">
-              <span>证据</span>
-              <code v-for="id in area.evidence_ids" :key="id">{{ id }}</code>
-            </div>
+            <EvidenceDetails :ids="area.evidence_ids" :by-id="byId" />
             <div class="ai-training">
               <span>建议练习</span>
               <ul>
@@ -121,10 +121,7 @@ const showGenerate = computed(() => !props.ai || props.ai.ai_status === 'not_gen
           >
             <h4>{{ strength.title }}</h4>
             <p>{{ strength.explanation }}</p>
-            <div v-if="strength.evidence_ids.length" class="ai-evidence">
-              <span>证据</span>
-              <code v-for="id in strength.evidence_ids" :key="id">{{ id }}</code>
-            </div>
+            <EvidenceDetails :ids="strength.evidence_ids" :by-id="byId" />
           </article>
         </div>
       </section>

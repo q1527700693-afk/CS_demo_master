@@ -407,6 +407,7 @@ watch(rows, (value) => {
         <ReviewAi
           v-else-if="active === 'ai'"
           :ai="ai"
+          :events="events"
           :loading="aiLoading"
           :error="aiError"
           :legacy="!!details?.analysis_version && /^rules-1\.[01]\./.test(details.analysis_version)"

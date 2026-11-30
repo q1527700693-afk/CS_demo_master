@@ -197,7 +197,7 @@ async function act(
   const confirmations = {
     depart: '确认发车？车队将从大厅隐藏并停止领码。',
     delete: '确认删除这条车队招募？',
-    kick: '确认移除这位领码成员？对方将无法再次领取该车队组队码。',
+    kick: '确认移除这位已领码玩家？对方将无法再次领取该车队组队码。',
   }
   if (
     action in confirmations &&
@@ -228,7 +228,7 @@ async function act(
         cancel: '已取消领码',
         depart: '已发车，车队已从大厅隐藏',
         delete: '车队招募已删除',
-        kick: '已移除领码成员',
+        kick: '已移除已领码玩家',
       }[action],
     )
     await load()
@@ -495,7 +495,7 @@ onBeforeUnmount(() => {
         </div>
         <div class="claimant-heading">
           <h3>
-            领码成员 <span class="muted">{{ detail.claim_count }}</span>
+            已领码玩家 <span class="muted">{{ detail.claim_count }}</span>
           </h3>
           <span class="muted small-text">与游戏内实际成员人数分开显示</span>
         </div>
@@ -510,7 +510,7 @@ onBeforeUnmount(() => {
               :disabled="busy"
               @click="act(detail, 'kick', member.user_id)"
             >
-              移除成员
+              移除领码资格
             </button>
           </article>
         </div>

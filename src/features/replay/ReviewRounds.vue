@@ -11,6 +11,7 @@ import {
   type ReviewFocus,
 } from './review-presentation'
 import { MIN_EFFECTIVE_BLIND_SECONDS } from './combat-facts'
+import EvidenceDetails from './EvidenceDetails.vue'
 import RoundMap from './RoundMap.vue'
 import ReviewFocusList from './ReviewFocusList.vue'
 const props = defineProps<{
@@ -50,18 +51,23 @@ const roundEvents = computed(() =>
     )
     .sort((a, b) => a.tick - b.tick),
 )
+const evidenceIds = ref<string[]>([])
+const byId = computed(() => new Map(props.events.map(event => [event.event_id, event])))
 const cursorTick = ref(0)
 function jump(event: ReplayEvent) {
+  evidenceIds.value = []
   selectedEvent.value = event
   seek.value = { tick: event.tick, nonce: Date.now() }
 }
 function focusItem(f: ReviewFocus) {
+  evidenceIds.value = f.evidenceIds
   selectedEvent.value = props.events.find((e) => f.evidenceIds.includes(e.event_id)) || null
   seek.value = { tick: f.tick, nonce: Date.now() }
 }
 watch(
   () => props.round,
   () => {
+    evidenceIds.value = []
     selectedEvent.value = null
     seek.value = null
   },
@@ -135,6 +141,9 @@ watch(
         >
           从前 5 秒开始回看 →
         </button>
+      </section>
+      <section v-if="evidenceIds.length" class="review-panel">
+        <EvidenceDetails :ids="evidenceIds" :by-id="byId" expanded />
       </section>
       <section class="review-panel round-event-panel">
         <header class="review-section-heading">

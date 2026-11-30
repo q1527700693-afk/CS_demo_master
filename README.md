@@ -1,5 +1,9 @@
 # CS Demo Master frontend
 
+## Web release v1.3.5
+
+Expand evidence in AI coaching and round reviews to inspect the cited events together. Flash evidence shows the thrower, affected player, team relationship and duration. Death events show the event tick, snapshot tick and their difference when available. Lobby labels distinguish collecting a team code from joining the in-game roster.
+
 ## Web release v1.3.3
 
 The overview and match report show the selected player's team score first, including after halftime and overtime side switches. Older reports can recover Rating and utility damage from recorded statistics and events. Estimated Rating values are labeled. The tactical radar includes Cobblestone and eight additional maps.

@@ -71,7 +71,7 @@ function response(url) {
   if (route.endsWith('/performance')) return undefined
   if (route.endsWith('/report')) return report
   if (route.endsWith('/details')) return details
-  if (route.endsWith('/ai')) return { ai_status: 'not_configured', analysis_id: id }
+  if (route.endsWith('/ai')) return { ai_status: 'completed', analysis_id: id, strengths: [{ title: '闪光复核', evidence_ids: ['blind_test','snapshot_test','legacy_missing'] }] }
   const round = route.match(/\/rounds\/(\d+)(\/map)?$/)
   if (!round) return { items: [], total: 0 }
   const n = Number(round[1])
@@ -106,6 +106,10 @@ function response(url) {
           data: { attacker_steamid: target, victim_steamid: victim, weapon, dmg_health: amount },
         }))
       : []
+  if (n === 1) events.push(
+    { event_id: 'blind_test', type: 'blind', round_num: n, tick: 55, data: { attacker_name: 'A', victim_name: 'B', duration: 0.91, attacker_side: 'terrorist', victim_side: 'counter-terrorist' } },
+    { event_id: 'snapshot_test', type: 'death_context', round_num: n, tick: 88, data: { sampled_tick: 80, is_reloading: true } },
+  )
   return { ...rounds.find((r) => r.round_num === n), events }
 }
 async function main() {
@@ -140,6 +144,12 @@ async function main() {
     await entry.getByRole('link').click()
     await page.locator('.match-score').waitFor()
     assert.deepEqual(await page.locator('.match-score strong').allTextContents(), ['3', '1'])
+    await page.getByRole('button', { name: /AI/ }).first().click()
+    const evidence = page.locator('.evidence-details').first()
+    await evidence.locator('summary').click()
+    assert.match(await evidence.innerText(), /A → B.*敌人.*0.91/)
+    assert.match(await evidence.innerText(), /死亡 tick 88.*快照 tick 80.*相差 8 tick/)
+    assert.match(await evidence.innerText(), /当前报告未载入/)
     await page.getByRole('button', { name: '道具与生存', exact: true }).click()
     const damage = page
       .locator('section')
