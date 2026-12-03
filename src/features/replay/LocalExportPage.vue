@@ -282,9 +282,9 @@ onUnmounted(() => {
   width: 100%;
   min-width: 0;
   padding: 12px;
-  border: 1px solid #475154;
+  border: 1px solid var(--light-line, #475154);
   border-radius: 6px;
-  background: #161b1e;
+  background: var(--light-surface, #161b1e);
   color: inherit;
 }
 .local-export .button {
@@ -296,12 +296,12 @@ onUnmounted(() => {
 }
 .local-progress progress {
   width: 100%;
-  accent-color: #f89842;
+  accent-color: var(--light-warm, #f89842);
 }
 .local-progress {
   padding: 16px;
-  background: #151b1e;
-  border: 1px solid #394043;
+  background: var(--light-surface, #151b1e);
+  border: 1px solid var(--light-line, #394043);
   border-radius: 8px;
 }
 .local-export .identity-confirmation {

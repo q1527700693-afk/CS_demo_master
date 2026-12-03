@@ -315,13 +315,13 @@ watch(
 }
 .highlight-card {
   padding: 22px;
-  border: 1px solid #61503b;
+  border: 1px solid var(--light-warm-line, #61503b);
   border-radius: 10px;
-  background: linear-gradient(130deg, #2d2821, #1a2429);
+  background: linear-gradient(130deg, var(--light-warm-bg, #2d2821), var(--light-warm-bg, #1a2429));
   overflow-wrap: anywhere;
 }
 .highlight-card h3 {
-  color: #f1c79c;
+  color: var(--light-warm, #f1c79c);
   font-size: 17px;
 }
 .highlight-card p {
@@ -338,7 +338,7 @@ watch(
 }
 .highlight-stats strong {
   font-size: 28px;
-  color: #f1c79c;
+  color: var(--light-warm, #f1c79c);
   font-variant-numeric: tabular-nums;
 }
 .highlight-stats span {

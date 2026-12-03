@@ -36,16 +36,16 @@ const stage = computed(() =>
   gap: 7px;
   max-width: min(380px, calc(100vw - 40px));
   padding: 18px 22px;
-  border: 1px solid #7c6248;
+  border: 1px solid var(--light-warm-line, #7c6248);
   border-radius: 12px;
-  background: #242522;
-  color: #edc49b;
+  background: var(--light-surface, #242522);
+  color: var(--light-warm, #edc49b);
   box-shadow: 0 12px 40px #0006;
   text-decoration: none;
   font-size: 12px;
 }
 .upload-task-banner span {
-  color: #c0b6a9;
+  color: var(--light-warm, #c0b6a9);
   overflow-wrap: anywhere;
 }
 </style>

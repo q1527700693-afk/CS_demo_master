@@ -223,7 +223,7 @@ watch([eventRound, eventType, search], () => {
   overflow-x: auto;
   max-width: 100%;
   scrollbar-width: thin;
-  scrollbar-color: #3f5260 transparent;
+  scrollbar-color: var(--light-blue-line, #3f5260) transparent;
 }
 .review-table {
   width: 100%;
@@ -232,8 +232,8 @@ watch([eventRound, eventType, search], () => {
 }
 .review-table th {
   font-size: 11px;
-  background: #15212a;
-  color: #8ea2b2;
+  background: var(--light-blue-bg, #15212a);
+  color: var(--light-blue, #8ea2b2);
   text-align: left;
   padding: 13px 14px;
   font-weight: 500;
@@ -241,22 +241,22 @@ watch([eventRound, eventType, search], () => {
 .review-table td {
   font-size: 12px;
   padding: 13px 14px;
-  border-bottom: 1px solid #2a3741;
+  border-bottom: 1px solid var(--light-blue-line, #2a3741);
   font-variant-numeric: tabular-nums;
-  color: #b8c7d1;
+  color: var(--light-blue, #b8c7d1);
 }
 .review-table tbody tr:hover {
-  background: #202e39;
+  background: var(--light-hover, #202e39);
 }
 .review-table .win-text {
-  color: #9cc6b1;
+  color: var(--light-green, #9cc6b1);
 }
 .review-table .loss-text {
-  color: #c99696;
+  color: var(--light-red, #c99696);
 }
 .data-footnote {
   font-size: 11px;
-  color: #8295a4;
+  color: var(--light-blue, #8295a4);
   margin-top: 14px;
 }
 .weapon-details summary {
@@ -266,7 +266,7 @@ watch([eventRound, eventType, search], () => {
 }
 .weapon-details summary span {
   font-size: 11px;
-  color: #90a1ad;
+  color: var(--light-blue, #90a1ad);
   font-weight: 400;
   margin-left: 12px;
 }
@@ -283,7 +283,7 @@ watch([eventRound, eventType, search], () => {
   display: grid;
   gap: 7px;
   font-size: 11px;
-  color: #8da0ad;
+  color: var(--light-blue, #8da0ad);
 }
 .event-filters select,
 .event-filters input {
@@ -297,7 +297,7 @@ watch([eventRound, eventType, search], () => {
 }
 .detail-button {
   margin-left: 14px;
-  color: #92a8b8;
+  color: var(--light-blue, #92a8b8);
 }
 .pagination {
   display: flex;
@@ -306,13 +306,13 @@ watch([eventRound, eventType, search], () => {
   justify-content: flex-end;
   margin-top: 20px;
   font-size: 12px;
-  color: #91a5b4;
+  color: var(--light-blue, #91a5b4);
 }
 .event-detail {
   padding: 20px;
   margin-top: 20px;
-  border: 1px solid #455669;
-  background: #162430;
+  border: 1px solid var(--light-blue-line, #455669);
+  background: var(--light-blue-bg, #162430);
   border-radius: 8px;
 }
 .event-detail > div {
@@ -329,7 +329,7 @@ watch([eventRound, eventType, search], () => {
 }
 .event-detail details {
   font-size: 11px;
-  color: #8dabbf;
+  color: var(--light-blue, #8dabbf);
   margin-top: 16px;
 }
 .event-detail summary {

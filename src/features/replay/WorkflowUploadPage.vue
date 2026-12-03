@@ -368,7 +368,7 @@ onUnmounted(() => {
   display: grid;
   gap: 12px;
   padding: 24px;
-  border: 1px dashed #6b7476;
+  border: 1px dashed var(--light-line, #6b7476);
   border-radius: 12px;
 }
 .local-settings {
@@ -382,8 +382,8 @@ onUnmounted(() => {
 }
 .local-settings input {
   padding: 12px;
-  background: #161b1e;
-  border: 1px solid #475154;
+  background: var(--light-surface, #161b1e);
+  border: 1px solid var(--light-line, #475154);
   border-radius: 6px;
   color: inherit;
 }

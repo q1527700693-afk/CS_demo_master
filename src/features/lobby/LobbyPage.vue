@@ -615,8 +615,8 @@ onBeforeUnmount(() => {
   display: flex;
   gap: 16px;
   align-items: center;
-  background: #202620;
-  border: 1px solid #344438;
+  background: var(--light-surface, #202620);
+  border: 1px solid var(--light-green-line, #344438);
   padding: 18px 22px;
   border-radius: 8px;
   margin-bottom: 24px;
@@ -668,7 +668,7 @@ onBeforeUnmount(() => {
 }
 .team-state {
   color: var(--green);
-  background: #26372e;
+  background: var(--light-green-bg, #26372e);
   padding: 4px 9px;
   border-radius: 5px;
   font-size: 10px;
@@ -676,7 +676,7 @@ onBeforeUnmount(() => {
 }
 .team-state.departed {
   color: var(--muted);
-  background: #303134;
+  background: var(--light-surface, #303134);
 }
 .team-tags {
   display: flex;
@@ -686,9 +686,9 @@ onBeforeUnmount(() => {
 .team-tags span {
   font-size: 11px;
   padding: 4px 9px;
-  background: #25282b;
-  border: 1px solid #33373a;
-  color: #babfc3;
+  background: var(--light-surface, #25282b);
+  border: 1px solid var(--light-line, #33373a);
+  color: var(--light-text, #babfc3);
   border-radius: 4px;
   overflow-wrap: anywhere;
 }
@@ -697,7 +697,7 @@ onBeforeUnmount(() => {
   overflow-wrap: anywhere;
   line-height: 1.8;
   font-size: 13px;
-  color: #b4b9be;
+  color: var(--light-text, #b4b9be);
   margin: 18px 0;
 }
 .detail-columns {
@@ -729,8 +729,8 @@ onBeforeUnmount(() => {
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: #30271f;
-  border: 1px solid #624630;
+  background: var(--light-red-bg, #30271f);
+  border: 1px solid var(--light-warm-line, #624630);
   padding: 20px;
   border-radius: 8px;
 }
@@ -740,7 +740,7 @@ onBeforeUnmount(() => {
 .team-code span {
   display: block;
   font-size: 11px;
-  color: #c6a380;
+  color: var(--light-warm, #c6a380);
 }
 .team-code code {
   display: block;
@@ -758,7 +758,7 @@ onBeforeUnmount(() => {
   color: var(--muted);
   font-size: 12px;
   padding: 18px;
-  background: #141618;
+  background: var(--light-surface, #141618);
   border-radius: 6px;
 }
 .detail-actions {
@@ -813,15 +813,15 @@ onBeforeUnmount(() => {
 .mode-filters button {
   border: 1px solid var(--line);
   border-radius: 6px;
-  background: #191b1d;
+  background: var(--light-surface, #191b1d);
   padding: 9px 15px;
   font-size: 12px;
   color: var(--muted);
 }
 .mode-filters .selected {
   color: var(--orange);
-  border-color: #65472f;
-  background: #34291f;
+  border-color: var(--light-warm-line, #65472f);
+  background: var(--light-warm-bg, #34291f);
 }
 .lobby-count {
   margin-bottom: 18px;

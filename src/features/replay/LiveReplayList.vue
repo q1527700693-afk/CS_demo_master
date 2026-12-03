@@ -153,13 +153,13 @@ onUnmounted(() => generation++)
   color: var(--muted);
 }
 .danger {
-  background: #8c2c3b;
-  border-color: #d15468;
-  color: #fff0f2;
+  background: var(--danger-bg, #8c2c3b);
+  border-color: var(--danger-line, #d15468);
+  color: var(--danger-text, #fff0f2);
 }
 .button.danger:hover:not(:disabled) {
-  background: #aa3549;
-  border-color: #f17489;
+  background: var(--danger-hover, #aa3549);
+  border-color: var(--danger-hover-line, #f17489);
 }
 .match-row h2 {
   font-size: 16px;

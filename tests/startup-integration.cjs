@@ -4,7 +4,7 @@ const { mkdir, writeFile } = require('node:fs/promises')
 const path = require('node:path')
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright')
 const base = process.env.TEST_URL || 'http://127.0.0.1:5174'
-const output = path.resolve(__dirname, '../test-results/startup')
+const output = process.env.TEST_OUTPUT_DIR || path.resolve(__dirname, '../test-results/startup')
 
 ;(async () => {
   await mkdir(output, { recursive: true })
@@ -52,6 +52,12 @@ const output = path.resolve(__dirname, '../test-results/startup')
       const { page, context } = await newPage()
       await page.goto(base, { waitUntil: 'domcontentloaded' })
       await page.waitForFunction(() => document.querySelector('video').currentTime > 0.3)
+      assert.equal(
+        await page
+          .locator('#startup-splash')
+          .evaluate((element) => getComputedStyle(element).backgroundColor),
+        'rgb(0, 0, 0)',
+      )
       assert.equal(await page.locator('#app').evaluate((element) => element.inert), true)
       assert.equal(
         await page
@@ -188,20 +194,74 @@ const output = path.resolve(__dirname, '../test-results/startup')
     }
     {
       const { page, context } = await newPage()
-      let blocked = false
-      await context.route(/\/src\/app\/bootstrap\.ts|\/assets\/bootstrap-[^/]+\.js/, (route) => {
-        if (!blocked) {
-          blocked = true
-          return route.abort('failed')
-        }
-        return route.continue()
-      })
+      await page.addInitScript(() => localStorage.setItem('csdm.background-theme', 'light'))
+      const bootstrapRequest = /\/src\/app\/bootstrap\.ts|\/assets\/bootstrap-[^/]+\.js/
+      await context.route(bootstrapRequest, (route) => route.abort('failed'))
       await page.goto(base, { waitUntil: 'domcontentloaded' })
-      await page.locator('#startup-reload').waitFor()
+      const retry = page.locator('#startup-reload')
+      await retry.waitFor()
       assert.equal(await page.locator('#app').evaluate((element) => element.inert), true)
-      await page.locator('#startup-reload').click()
+      assert.equal(
+        await retry.evaluate((element) => getComputedStyle(element).backgroundColor),
+        'rgb(255, 252, 247)',
+      )
+      await context.unroute(bootstrapRequest)
+      await retry.click()
       await entered(page)
-      checks.push('fatal application load error remains recoverable through reload')
+      checks.push('fatal application load error uses a light retry button and remains recoverable')
+      await context.close()
+    }
+    for (const viewport of [
+      { width: 1440, height: 900 },
+      { width: 390, height: 844 },
+    ]) {
+      const { page, context } = await newPage({ viewport })
+      await page.addInitScript(() => localStorage.setItem('csdm.background-theme', 'light'))
+      let release
+      const hold = new Promise((resolve) => {
+        release = resolve
+      })
+      await context.route(
+        /\/src\/app\/bootstrap\.ts|\/assets\/bootstrap-[^/]+\.js/,
+        async (route) => {
+          await hold
+          await route.continue()
+        },
+      )
+      await page.goto(base, { waitUntil: 'domcontentloaded' })
+      assert.equal(await page.locator('#app main').count(), 0)
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'light')
+      assert.equal(
+        await page
+          .locator('#startup-splash')
+          .evaluate((element) => getComputedStyle(element).backgroundColor),
+        'rgb(242, 238, 231)',
+      )
+      assert.equal(
+        await page
+          .locator('#startup-progress')
+          .evaluate((element) => getComputedStyle(element).backgroundColor),
+        'rgb(255, 252, 247)',
+      )
+      await page.waitForFunction(() => document.querySelector('video').currentTime > 0.3)
+      assert.ok(
+        await page.locator('#startup-splash').evaluate((splash) => {
+          const video = splash.querySelector('video').getBoundingClientRect()
+          const toolbar = splash.querySelector('.startup-toolbar').getBoundingClientRect()
+          return (
+            video.left > 0 &&
+            video.right < innerWidth &&
+            video.top >= 0 &&
+            video.bottom < toolbar.top &&
+            toolbar.bottom <= innerHeight
+          )
+        }),
+      )
+      await page.screenshot({ path: path.join(output, `light-${viewport.width}.png`) })
+      release()
+      await entered(page)
+      assert.equal(await page.locator('html').getAttribute('data-theme'), 'light')
+      checks.push(`saved light theme is visible before app loads at ${viewport.width}px`)
       await context.close()
     }
     {

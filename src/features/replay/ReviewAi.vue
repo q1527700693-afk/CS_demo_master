@@ -173,29 +173,29 @@ const showGenerate = computed(() => !props.ai || props.ai.ai_status === 'not_gen
   font-size: 13px;
 }
 .ai-model {
-  border: 1px solid rgba(255, 154, 85, 0.35);
+  border: 1px solid var(--light-warm-line, rgba(255, 154, 85, 0.35));
   border-radius: 999px;
   padding: 5px 10px;
-  color: #ffb27d;
+  color: var(--light-warm, #ffb27d);
   font-size: 11px;
   white-space: nowrap;
 }
 .ai-alert {
   margin: 0;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 100, 100, 0.4);
+  border: 1px solid var(--light-red-line, rgba(255, 100, 100, 0.4));
   border-radius: 10px;
-  color: #ffb0b0;
-  background: rgba(255, 80, 80, 0.08);
+  color: var(--light-red, #ffb0b0);
+  background: var(--light-red-bg, rgba(255, 80, 80, 0.08));
 }
 .ai-notice,
 .ai-generate,
 .ai-summary,
 .ai-block {
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--light-line, rgba(255, 255, 255, 0.1));
   border-radius: 14px;
   padding: 18px;
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--light-subtle, rgba(255, 255, 255, 0.025));
 }
 .ai-notice strong,
 .ai-generate strong {
@@ -234,10 +234,10 @@ const showGenerate = computed(() => !props.ai || props.ai.ai_status === 'not_gen
   gap: 12px;
 }
 .ai-area {
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border: 1px solid var(--light-line, rgba(255, 255, 255, 0.09));
   border-radius: 12px;
   padding: 16px;
-  background: rgba(0, 0, 0, 0.12);
+  background: var(--light-subtle, rgba(0, 0, 0, 0.12));
 }
 .ai-area h4 {
   margin: 8px 0;
@@ -264,20 +264,20 @@ const showGenerate = computed(() => !props.ai || props.ai.ai_status === 'not_gen
   font-weight: 700;
 }
 .priority-high {
-  color: #ffb0b0;
-  background: rgba(255, 80, 80, 0.16);
+  color: var(--light-warm, #ffb0b0);
+  background: var(--light-warm-bg, rgba(255, 80, 80, 0.16));
 }
 .priority-medium {
-  color: #ffd18b;
-  background: rgba(255, 183, 77, 0.13);
+  color: var(--light-warm, #ffd18b);
+  background: var(--light-warm-bg, rgba(255, 183, 77, 0.13));
 }
 .priority-low {
-  color: #a6d9ff;
-  background: rgba(80, 160, 255, 0.13);
+  color: var(--light-blue, #a6d9ff);
+  background: var(--light-blue-bg, rgba(80, 160, 255, 0.13));
 }
 .ai-category {
   color: var(--muted, #9aa4b6);
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--light-subtle, rgba(255, 255, 255, 0.06));
 }
 .ai-evidence {
   margin: 10px 0;
@@ -287,12 +287,12 @@ const showGenerate = computed(() => !props.ai || props.ai.ai_status === 'not_gen
 .ai-evidence code {
   border-radius: 5px;
   padding: 2px 5px;
-  color: #b7c9df;
-  background: rgba(255, 255, 255, 0.07);
+  color: var(--light-blue, #b7c9df);
+  background: var(--light-subtle, rgba(255, 255, 255, 0.07));
   font-size: 10px;
 }
 .ai-training {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--light-line, rgba(255, 255, 255, 0.08));
   padding-top: 10px;
   color: var(--muted, #8d97a8);
   font-size: 12px;
@@ -301,11 +301,11 @@ const showGenerate = computed(() => !props.ai || props.ai.ai_status === 'not_gen
 .ai-limitations {
   margin: 7px 0 0;
   padding-left: 18px;
-  color: #c0c9d8;
+  color: var(--light-blue, #c0c9d8);
   line-height: 1.7;
 }
 .ai-strength {
-  border-color: rgba(90, 200, 150, 0.2);
+  border-color: var(--light-green-line, rgba(90, 200, 150, 0.2));
 }
 .ai-empty {
   color: var(--muted, #8d97a8);

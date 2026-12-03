@@ -244,12 +244,12 @@ const filtered = computed(() =>
 }
 .utility-totals span {
   font-size: 11px;
-  color: #9cabb5;
+  color: var(--light-blue, #9cabb5);
 }
 .utility-totals small {
   font-size: 13px;
   font-weight: 400;
-  color: #9eacb6;
+  color: var(--light-blue, #9eacb6);
 }
 .horizontal-bar {
   display: grid;
@@ -261,7 +261,7 @@ const filtered = computed(() =>
 }
 .horizontal-bar > div {
   height: 9px;
-  background: #26333d;
+  background: var(--light-blue-bg, #26333d);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -278,7 +278,7 @@ const filtered = computed(() =>
 }
 .horizontal-bar small {
   font-size: 10px;
-  color: #8396a4;
+  color: var(--light-blue, #8396a4);
 }
 .death-total {
   display: flex;
@@ -292,7 +292,7 @@ const filtered = computed(() =>
 }
 .death-total span {
   font-size: 11px;
-  color: #91a4b2;
+  color: var(--light-blue, #91a4b2);
 }
 .death-stat {
   margin: 17px 0;
@@ -302,19 +302,19 @@ const filtered = computed(() =>
   justify-content: space-between;
   font-size: 12px;
   margin-bottom: 8px;
-  color: #c0cbd2;
+  color: var(--light-blue, #c0cbd2);
 }
 .death-stat strong {
   font-weight: 500;
 }
 .death-stat small {
-  color: #8396a4;
+  color: var(--light-blue, #8396a4);
   font-size: 10px;
 }
 .death-track {
   height: 4px;
   border-radius: 3px;
-  background: #293640;
+  background: var(--light-blue-bg, #293640);
   overflow: hidden;
 }
 .death-track i {
@@ -334,7 +334,7 @@ const filtered = computed(() =>
   display: flex;
   align-items: center;
   gap: 12px;
-  border-right: 1px solid #2d3a44;
+  border-right: 1px solid var(--light-blue-line, #2d3a44);
   padding: 6px 10px 6px 0;
 }
 .throw-grid article:last-child {
@@ -346,7 +346,7 @@ const filtered = computed(() =>
 }
 .throw-grid span {
   font-size: 11px;
-  color: #a4b5c0;
+  color: var(--light-blue, #a4b5c0);
 }
 .throw-grid strong {
   font-size: 22px;
@@ -354,17 +354,17 @@ const filtered = computed(() =>
 }
 .throw-grid small {
   font-size: 10px;
-  color: #8a9ba7;
+  color: var(--light-blue, #8a9ba7);
 }
 .throw-symbol {
-  color: #97b4bf !important;
+  color: var(--light-blue, #97b4bf) !important;
 }
 .throw-symbol.flashbang {
-  color: #d9c87c !important;
+  color: var(--light-warm, #d9c87c) !important;
 }
 .throw-symbol.molotov,
 .throw-symbol.incgrenade {
-  color: #d29e7f !important;
+  color: var(--light-warm, #d29e7f) !important;
 }
 select {
   width: auto;
@@ -394,9 +394,9 @@ select {
   align-items: center;
   gap: 14px;
   padding-top: 20px;
-  border-top: 1px solid #2b3a46;
+  border-top: 1px solid var(--light-blue-line, #2b3a46);
   font-size: 11px;
-  color: #8ea4b4;
+  color: var(--light-blue, #8ea4b4);
 }
 .focus-pagination > span {
   margin-right: auto;

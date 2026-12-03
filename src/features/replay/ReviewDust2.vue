@@ -498,26 +498,26 @@ onBeforeUnmount(() => {
 }
 .dust2-badge,
 .dust2-confidence {
-  border: 1px solid rgba(255, 154, 85, 0.35);
+  border: 1px solid var(--light-warm-line, rgba(255, 154, 85, 0.35));
   border-radius: 999px;
   padding: 5px 10px;
-  color: #ffb27d;
+  color: var(--light-warm, #ffb27d);
   font-size: 11px;
   white-space: nowrap;
 }
 .dust2-confidence.confidence-medium {
-  border-color: rgba(106, 210, 157, 0.4);
-  color: #8de0b4;
+  border-color: var(--light-green-line, rgba(106, 210, 157, 0.4));
+  color: var(--light-green, #8de0b4);
 }
 .dust2-notice,
 .dust2-profile,
 .dust2-recommendations,
 .dust2-weapons,
 .dust2-team-picker {
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--light-line, rgba(255, 255, 255, 0.1));
   border-radius: 14px;
   padding: 18px;
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--light-subtle, rgba(255, 255, 255, 0.025));
 }
 .dust2-notice p {
   margin: 7px 0 0;
@@ -536,10 +536,10 @@ onBeforeUnmount(() => {
 .dust2-alert {
   margin: 0;
   padding: 12px 14px;
-  border: 1px solid rgba(255, 100, 100, 0.4);
+  border: 1px solid var(--light-red-line, rgba(255, 100, 100, 0.4));
   border-radius: 10px;
-  color: #ffb0b0;
-  background: rgba(255, 80, 80, 0.08);
+  color: var(--light-red, #ffb0b0);
+  background: var(--light-red-bg, rgba(255, 80, 80, 0.08));
 }
 .dust2-metrics {
   display: grid;
@@ -552,7 +552,7 @@ onBeforeUnmount(() => {
   gap: 5px;
   padding: 12px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.04);
+  background: var(--light-subtle, rgba(255, 255, 255, 0.04));
 }
 .dust2-metric span {
   color: var(--muted, #8d97a8);
@@ -564,7 +564,7 @@ onBeforeUnmount(() => {
 .dust2-signals {
   margin-top: 14px;
   padding-top: 14px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--light-line, rgba(255, 255, 255, 0.08));
   color: var(--muted, #aab4c3);
   font-size: 13px;
   line-height: 1.8;
@@ -580,13 +580,13 @@ onBeforeUnmount(() => {
 }
 .dust2-round-card,
 .dust2-weapon-card {
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--light-line, rgba(255, 255, 255, 0.08));
   border-radius: 12px;
   padding: 14px;
-  background: rgba(255, 255, 255, 0.025);
+  background: var(--light-subtle, rgba(255, 255, 255, 0.025));
 }
 .dust2-round-number {
-  color: #ffb27d;
+  color: var(--light-warm, #ffb27d);
   font-weight: 700;
 }
 .dust2-round-top {
@@ -598,12 +598,12 @@ onBeforeUnmount(() => {
 .dust2-round-confidence {
   border-radius: 999px;
   padding: 3px 8px;
-  background: rgba(255, 154, 85, 0.12);
-  color: #ffc092;
+  background: var(--light-warm-bg, rgba(255, 154, 85, 0.12));
+  color: var(--light-warm, #ffc092);
   font-size: 11px;
 }
 .dust2-round-confidence {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--light-subtle, rgba(255, 255, 255, 0.06));
   color: var(--muted, #aab4c3);
 }
 .dust2-round-body {
@@ -617,7 +617,7 @@ onBeforeUnmount(() => {
   gap: 10px;
   flex-shrink: 0;
   align-self: flex-start;
-  color: #ffb27d;
+  color: var(--light-warm, #ffb27d);
   font-weight: 700;
 }
 .dust2-round-body ul {
@@ -632,11 +632,11 @@ onBeforeUnmount(() => {
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 12px;
-  color: #ffb0b0;
+  color: var(--light-red, #ffb0b0);
   font-size: 12px;
 }
 .dust2-risks strong {
-  color: #ff8585;
+  color: var(--light-red, #ff8585);
 }
 .dust2-weapon-head {
   align-items: center;
@@ -647,7 +647,7 @@ onBeforeUnmount(() => {
   font-size: 15px;
 }
 .dust2-weapon-head span {
-  color: #ffb27d;
+  color: var(--light-warm, #ffb27d);
   font-size: 12px;
 }
 .dust2-weapon-card p {
@@ -660,7 +660,7 @@ onBeforeUnmount(() => {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  color: #8de0b4;
+  color: var(--light-green, #8de0b4);
   font-size: 12px;
 }
 .dust2-evidence {
@@ -694,7 +694,7 @@ onBeforeUnmount(() => {
 .dust2-evidence code {
   padding: 2px 5px;
   border-radius: 4px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--light-subtle, rgba(255, 255, 255, 0.08));
 }
 .dust2-limitations {
   margin: 12px 0 0;
@@ -704,14 +704,14 @@ onBeforeUnmount(() => {
   line-height: 1.7;
 }
 .dust2-global-limits {
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--light-line, rgba(255, 255, 255, 0.08));
   padding-top: 14px;
 }
 .dust2-impact-list,
 .dust2-transitions {
   margin-top: 18px;
   padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--light-line, rgba(255, 255, 255, 0.08));
 }
 .dust2-impact-list h4,
 .dust2-transitions h4 {
@@ -729,7 +729,7 @@ onBeforeUnmount(() => {
   gap: 4px 12px;
   padding: 10px 12px;
   border-radius: 9px;
-  background: rgba(255, 255, 255, 0.035);
+  background: var(--light-subtle, rgba(255, 255, 255, 0.035));
 }
 .dust2-impact-card div {
   display: grid;
@@ -742,7 +742,7 @@ onBeforeUnmount(() => {
   font-size: 11px;
 }
 .dust2-impact-card > b {
-  color: #ffb27d;
+  color: var(--light-warm, #ffb27d);
   font-size: 18px;
 }
 .dust2-impact-card p {
@@ -756,7 +756,7 @@ onBeforeUnmount(() => {
 .dust2-transition-list span {
   padding: 4px 7px;
   border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--light-subtle, rgba(255, 255, 255, 0.05));
   color: var(--muted, #aab4c3);
   font-size: 11px;
 }
@@ -771,12 +771,12 @@ onBeforeUnmount(() => {
 .dust2-round-meta span {
   padding: 3px 7px;
   border-radius: 5px;
-  background: rgba(255, 255, 255, 0.05);
+  background: var(--light-subtle, rgba(255, 255, 255, 0.05));
 }
 .dust2-round-review {
   margin-top: 12px;
   padding-top: 12px;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid var(--light-line, rgba(255, 255, 255, 0.08));
   display: grid;
   gap: 8px;
 }
@@ -789,10 +789,10 @@ onBeforeUnmount(() => {
   font-size: 12px;
 }
 .dust2-review-headline strong.win {
-  color: #8de0b4;
+  color: var(--light-green, #8de0b4);
 }
 .dust2-review-headline strong.loss {
-  color: #ff9d9d;
+  color: var(--light-red, #ff9d9d);
 }
 .dust2-review-lines {
   display: flex;
@@ -803,13 +803,13 @@ onBeforeUnmount(() => {
   line-height: 1.6;
 }
 .dust2-review-lines strong {
-  color: #ffb27d;
+  color: var(--light-warm, #ffb27d);
 }
 .dust2-review-lines span {
   flex-basis: 100%;
 }
 .dust2-review-lines.suggestions strong {
-  color: #8de0b4;
+  color: var(--light-green, #8de0b4);
 }
 
 @media (max-width: 760px) {

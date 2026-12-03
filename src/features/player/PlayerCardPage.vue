@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import AsyncState from '@/components/AsyncState.vue'
 import AppIcon from '@/components/AppIcon.vue'
@@ -12,10 +12,7 @@ import { trackStartup } from '@/app/startup-tasks'
 import { featureFlags } from '@/app/config'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
-import { getTrainingBests, TRAINING_RECORDS_CHANGED } from '@/features/training/records'
-import type { TrainingBest } from '@/features/training/records'
 import type { UserProfile } from '@/types'
-import TrainingBests from './TrainingBests.vue'
 import DemoShowcase from './DemoShowcase.vue'
 
 const route = useRoute()
@@ -24,7 +21,6 @@ const toast = useToastStore()
 const player = ref<UserProfile | null>(null)
 const loading = ref(true)
 const error = ref('')
-const records = ref<TrainingBest[]>([])
 const own = computed(() => Boolean(player.value && auth.user?.id === String(player.value.user_id)))
 const name = computed(() => player.value?.nickname || player.value?.username || '玩家')
 const platforms = computed(() =>
@@ -39,9 +35,6 @@ const platforms = computed(() =>
 )
 let controller: AbortController | undefined
 let revision = 0
-function refreshRecords() {
-  records.value = own.value && auth.user ? getTrainingBests(auth.user) : []
-}
 async function load() {
   const current = ++revision
   controller?.abort()
@@ -49,7 +42,6 @@ async function load() {
   loading.value = true
   error.value = ''
   player.value = null
-  records.value = []
   const id = String(route.params.userId || '')
   try {
     if (!/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id)))
@@ -58,7 +50,6 @@ async function load() {
     if (current !== revision) return
     if (String(result.user_id) !== id) throw new Error('返回的名片与玩家 ID 不一致，请稍后重试。')
     player.value = result
-    refreshRecords()
   } catch (cause) {
     if (current !== revision) return
     error.value =
@@ -85,16 +76,9 @@ watch(
   () => trackStartup(load()),
   { immediate: true },
 )
-watch(() => auth.user, refreshRecords)
-onMounted(() => {
-  window.addEventListener('storage', refreshRecords)
-  window.addEventListener(TRAINING_RECORDS_CHANGED, refreshRecords)
-})
 onBeforeUnmount(() => {
   revision++
   controller?.abort()
-  window.removeEventListener('storage', refreshRecords)
-  window.removeEventListener(TRAINING_RECORDS_CHANGED, refreshRecords)
 })
 </script>
 <template>
@@ -102,7 +86,7 @@ onBeforeUnmount(() => {
     <div>
       <div class="eyebrow">PLAYER CARD</div>
       <h1>{{ own ? '我的玩家名片' : '玩家名片' }}<span class="orange">.</span></h1>
-      <p>游戏风格、平台账号与每一次进步，都在这里。</p>
+      <p>查看游戏风格、平台账号和组队偏好。</p>
     </div>
     <RouterLink to="/friends" class="text-link"
       ><AppIcon name="users" :size="17" />玩家与好友</RouterLink
@@ -188,7 +172,6 @@ onBeforeUnmount(() => {
           >
         </section>
       </div>
-      <TrainingBests :records="records" :own="own" />
       <DemoShowcase :key="String(player?.user_id)" :own="own" :user-id="String(player?.user_id)" />
     </div>
   </AsyncState>
@@ -208,7 +191,7 @@ onBeforeUnmount(() => {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 22px;
-  background: radial-gradient(ellipse at top right, #363026 0%, #202322 35%, #191b1d 75%);
+  background: radial-gradient(ellipse at top right, var(--light-surface, #363026) 0%, var(--light-surface, #202322) 35%, var(--light-surface, #191b1d) 75%);
 }
 .hero-identity {
   display: flex;
@@ -224,7 +207,7 @@ onBeforeUnmount(() => {
   min-width: 0;
 }
 .player-id {
-  color: #b99776;
+  color: var(--light-warm, #b99776);
   font-size: 10px;
   letter-spacing: 2px;
 }
@@ -263,15 +246,15 @@ onBeforeUnmount(() => {
 .hero-tags > span {
   font-size: 10px;
   padding: 5px 10px;
-  border: 1px solid #3d403b;
-  color: #bfc1b8;
+  border: 1px solid var(--light-line, #3d403b);
+  color: var(--light-text, #bfc1b8);
   border-radius: 5px;
-  background: #252824;
+  background: var(--light-surface, #252824);
 }
 .hero-tags .mine-tag {
   color: var(--orange);
-  border-color: #695039;
-  background: #352b21;
+  border-color: var(--light-warm-line, #695039);
+  background: var(--light-red-bg, #352b21);
 }
 .player-details-grid {
   display: grid;
@@ -323,7 +306,7 @@ onBeforeUnmount(() => {
   flex-shrink: 0;
 }
 .not-filled {
-  color: #72777d;
+  color: var(--light-muted, #72777d);
 }
 .other-platforms {
   display: flex;
@@ -348,7 +331,7 @@ onBeforeUnmount(() => {
   font-weight: 400;
 }
 .squad-panel > svg {
-  color: #849c91;
+  color: var(--light-green, #849c91);
   margin-top: 32px;
 }
 .squad-panel > p {

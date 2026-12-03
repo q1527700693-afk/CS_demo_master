@@ -206,23 +206,23 @@ watch(
   font-weight: 400;
   padding: 4px 7px;
   border-radius: 4px;
-  background: #30323c;
-  color: #a8b0bb;
+  background: var(--light-subtle, #30323c);
+  color: var(--light-blue, #a8b0bb);
   margin-left: 8px;
   vertical-align: middle;
 }
 .round-outcome[data-outcome='胜'] {
-  color: #a7d3bd;
-  background: #213b32;
+  color: var(--light-green, #a7d3bd);
+  background: var(--light-green-bg, #213b32);
 }
 .round-outcome[data-outcome='负'] {
-  color: #d5a1a1;
-  background: #39282c;
+  color: var(--light-red, #d5a1a1);
+  background: var(--light-red-bg, #39282c);
 }
 .round-picker {
   display: grid;
   gap: 5px;
-  color: #8da0af;
+  color: var(--light-blue, #8da0af);
   font-size: 10px;
 }
 .round-picker select {
@@ -233,7 +233,7 @@ watch(
   max-height: 535px;
   overflow-y: auto;
   scrollbar-width: thin;
-  scrollbar-color: #435363 transparent;
+  scrollbar-color: var(--light-blue-line, #435363) transparent;
 }
 .round-event {
   display: grid;
@@ -243,27 +243,27 @@ watch(
   width: 100%;
   background: none;
   border: 0;
-  border-bottom: 1px solid #28353f;
+  border-bottom: 1px solid var(--light-blue-line, #28353f);
   padding: 14px 3px;
 }
 .round-event:hover,
 .round-event.selected {
-  background: #23313b;
+  background: var(--light-hover, #23313b);
 }
 .round-event time {
   font-size: 11px;
   font-variant-numeric: tabular-nums;
-  color: #8294a1;
+  color: var(--light-blue, #8294a1);
   padding-top: 2px;
 }
 .round-event strong {
   font-size: 12px;
   font-weight: 500;
-  color: #bac9d3;
+  color: var(--light-blue, #bac9d3);
 }
 .round-event p {
   font-size: 11px;
-  color: #879aa9;
+  color: var(--light-blue, #879aa9);
   line-height: 1.7;
   margin-top: 4px;
   overflow-wrap: anywhere;
@@ -286,7 +286,7 @@ watch(
 }
 .event-scope {
   display: flex;
-  background: #111c24;
+  background: var(--light-blue-bg, #111c24);
   border-radius: 5px;
   padding: 3px;
   margin-bottom: 10px;
@@ -295,22 +295,22 @@ watch(
   flex: 1;
   background: none;
   border: 0;
-  color: #8298a8;
+  color: var(--light-blue, #8298a8);
   padding: 7px;
   font-size: 11px;
   border-radius: 4px;
 }
 .event-scope button[aria-pressed='true'] {
-  background: #2b3944;
-  color: #d4dfe6;
+  background: var(--light-blue-bg, #2b3944);
+  color: var(--light-blue, #d4dfe6);
 }
 .selected-moment {
-  border-color: #786044;
-  background: #272922;
+  border-color: var(--light-warm-line, #786044);
+  background: var(--light-warm-bg, #272922);
 }
 .moment-caption {
   font-size: 11px;
-  color: #d4b98e;
+  color: var(--light-warm, #d4b98e);
 }
 .selected-moment h3 {
   font-size: 14px;
@@ -318,7 +318,7 @@ watch(
 }
 .selected-moment p {
   font-size: 12px;
-  color: #c4c4b8;
+  color: var(--light-warm, #c4c4b8);
 }
 .selected-moment button {
   margin-top: 14px;

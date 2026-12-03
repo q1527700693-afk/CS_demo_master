@@ -158,16 +158,16 @@ onMounted(() => {
   text-align: left;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: #1b2329;
-  color: #b9c4cc;
+  background: var(--light-surface, #1b2329);
+  color: var(--light-blue, #b9c4cc);
 }
 .channel span {
   font-size: 11px;
 }
 .channel.selected {
-  border-color: #c18d59;
-  color: #f0bc87;
-  background: #29251f;
+  border-color: var(--light-warm-line, #c18d59);
+  color: var(--light-warm, #f0bc87);
+  background: var(--light-warm-bg, #29251f);
 }
 .channel:disabled {
   opacity: 0.45;
@@ -195,9 +195,9 @@ onMounted(() => {
   gap: 14px;
   min-height: 240px;
   padding: 32px 20px;
-  border: 1px dashed #59616a;
+  border: 1px dashed var(--light-line, #59616a);
   border-radius: 12px;
-  background: #15191c;
+  background: var(--light-surface, #15191c);
   text-align: center;
   cursor: pointer;
   transition:
@@ -207,7 +207,7 @@ onMounted(() => {
 .drop-zone:hover,
 .drop-zone.dragging {
   border-color: var(--orange);
-  background: #27221d;
+  background: var(--light-hover, #27221d);
 }
 .drop-zone.busy {
   cursor: wait;
@@ -239,8 +239,8 @@ onMounted(() => {
 .player-selection {
   margin-top: 22px;
   padding: 20px;
-  background: #24201b;
-  border: 1px solid #64503c;
+  background: var(--light-surface, #24201b);
+  border: 1px solid var(--light-warm-line, #64503c);
   border-radius: 10px;
 }
 .player-selection label {

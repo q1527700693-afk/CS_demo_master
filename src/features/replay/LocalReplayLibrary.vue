@@ -109,15 +109,15 @@ onMounted(load)
   margin-bottom: 18px;
 }
 .library-count {
-  color: #9baeba;
+  color: var(--light-blue, #9baeba);
   margin-bottom: 18px;
 }
 .match-row small {
-  color: #79cca8;
+  color: var(--light-green, #79cca8);
 }
 .folder-location {
   margin-top: 10px;
-  color: #9baeba;
+  color: var(--light-blue, #9baeba);
   font-size: 12px;
 }
 .folder-location p {

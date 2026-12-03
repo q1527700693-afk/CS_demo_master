@@ -721,12 +721,12 @@ onUnmounted(() => {
   gap: 6px;
   align-items: center;
   font-size: 11px;
-  color: #aebbc5;
+  color: var(--light-blue, #aebbc5);
 }
 .radar-workspace input[type='checkbox'] {
   width: 13px;
   height: 13px;
-  accent-color: #edb078;
+  accent-color: var(--light-warm, #edb078);
 }
 .radar-workspace select {
   width: auto;
@@ -734,23 +734,23 @@ onUnmounted(() => {
   font-size: 11px;
 }
 .map-button {
-  border: 1px solid #36434e;
+  border: 1px solid var(--light-blue-line, #36434e);
   border-radius: 5px;
-  background: #25313b;
+  background: var(--light-blue-bg, #25313b);
   padding: 7px 9px;
   white-space: nowrap;
   font-size: 11px;
-  color: #b5c7d3;
+  color: var(--light-blue, #b5c7d3);
 }
 .map-button[aria-pressed='true'] {
-  color: #efc69b;
-  border-color: #6a543c;
-  background: #302a23;
+  color: var(--light-warm, #efc69b);
+  border-color: var(--light-warm-line, #6a543c);
+  background: var(--light-surface, #302a23);
 }
 .radar-stage {
   position: relative;
   background: #0e171e;
-  border: 1px solid #2b3843;
+  border: 1px solid var(--light-blue-line, #2b3843);
   border-radius: 9px;
   overflow: hidden;
 }
@@ -768,13 +768,13 @@ onUnmounted(() => {
   gap: 10px;
   align-items: center;
   font-size: 11px;
-  color: #93a8b7;
+  color: var(--light-blue, #93a8b7);
   z-index: 1;
   pointer-events: none;
 }
 .tactical-caption strong {
   font-size: 12px;
-  color: #d8e1e8;
+  color: var(--light-text, #d8e1e8);
 }
 .radar-labels text {
   font-size: 21px;
@@ -808,7 +808,7 @@ onUnmounted(() => {
   gap: 16px;
   flex-wrap: wrap;
   font-size: 10px;
-  color: #b2bfc9;
+  color: var(--light-blue, #b2bfc9);
   pointer-events: none;
 }
 .radar-legend span {
@@ -826,7 +826,7 @@ onUnmounted(() => {
   flex-wrap: wrap;
   gap: 6px 14px;
   padding: 10px 0 0;
-  color: #b2c1cc;
+  color: var(--light-blue, #b2c1cc);
   font-size: 11px;
 }
 .utility-legend span {
@@ -854,7 +854,7 @@ onUnmounted(() => {
   padding: 16px 0 10px;
 }
 .play-button {
-  border: 1px solid #48544e;
+  border: 1px solid var(--light-green-line, #48544e);
   background: #cfb494;
   color: #1c2429;
   width: 33px;
@@ -868,7 +868,7 @@ onUnmounted(() => {
   white-space: nowrap;
 }
 .time-readout i {
-  color: #778b9a;
+  color: var(--light-blue, #778b9a);
   font-style: normal;
 }
 .timeline {
@@ -881,7 +881,7 @@ onUnmounted(() => {
   padding: 0;
   display: block;
   height: 18px;
-  accent-color: #e4b27f;
+  accent-color: var(--light-warm, #e4b27f);
 }
 .timeline-markers {
   position: absolute;
@@ -904,14 +904,14 @@ onUnmounted(() => {
   justify-content: space-between;
   gap: 12px;
   font-size: 10px;
-  color: #91a2ae;
+  color: var(--light-blue, #91a2ae);
   padding-bottom: 12px;
 }
 .map-options {
-  border-top: 1px solid #2d3942;
+  border-top: 1px solid var(--light-blue-line, #2d3942);
   padding-top: 12px;
   font-size: 11px;
-  color: #8fa2b0;
+  color: var(--light-blue, #8fa2b0);
 }
 .map-options summary {
   cursor: pointer;
@@ -933,10 +933,10 @@ onUnmounted(() => {
   gap: 18px;
   justify-content: center;
   align-items: center;
-  color: #94a8b6;
+  color: var(--light-blue, #94a8b6);
   font-size: 13px;
-  background: #121c24;
-  border: 1px solid #293b47;
+  background: var(--light-blue-bg, #121c24);
+  border: 1px solid var(--light-blue-line, #293b47);
   border-radius: 9px;
   padding: 24px;
   text-align: center;
@@ -945,8 +945,8 @@ onUnmounted(() => {
   width: 28px;
   height: 28px;
   border-radius: 50%;
-  border: 2px solid #36454f;
-  border-top-color: #d9b080;
+  border: 2px solid var(--light-blue-line, #36454f);
+  border-top-color: var(--light-warm-line, #d9b080);
   animation: spin 1s linear infinite;
 }
 @keyframes spin {

@@ -67,7 +67,6 @@ export const featureModules: FeatureModule[] = [
       label: '瞄准训练',
       icon: 'crosshair',
       order: 30,
-      badge: 'PLAY',
     },
     routes: [
       {

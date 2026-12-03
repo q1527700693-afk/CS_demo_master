@@ -11,7 +11,7 @@ defineProps<{ label: string; text: string }>()
 .metric-hint {
   position: relative;
   font-size: 12px;
-  color: #8ca1b1;
+  color: var(--light-blue, #8ca1b1);
 }
 .metric-hint summary {
   cursor: pointer;
@@ -25,16 +25,16 @@ defineProps<{ label: string; text: string }>()
   width: 220px;
   max-width: 65vw;
   padding: 13px 15px;
-  border: 1px solid #506371;
+  border: 1px solid var(--light-blue-line, #506371);
   border-radius: 7px;
-  background: #253744;
-  color: #d1dce4;
+  background: var(--light-blue-bg, #253744);
+  color: var(--light-blue, #d1dce4);
   font-size: 12px;
   line-height: 1.8;
   box-shadow: 0 8px 24px #0006;
   z-index: 15;
 }
 .metric-hint summary:hover {
-  color: #e2c29d;
+  color: var(--light-warm, #e2c29d);
 }
 </style>

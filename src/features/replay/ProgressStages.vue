@@ -41,9 +41,9 @@ const labels = {
 }
 .analysis-stages li {
   padding: 18px;
-  border: 1px solid #394043;
+  border: 1px solid var(--light-line, #394043);
   border-radius: 12px;
-  background: #1b2022;
+  background: var(--light-surface, #1b2022);
 }
 .stage-title {
   display: flex;
@@ -51,11 +51,11 @@ const labels = {
   gap: 12px;
 }
 .stage-title span {
-  color: #aeb8ba;
+  color: var(--light-text, #aeb8ba);
   font-size: 12px;
 }
 .analysis-stages p {
-  color: #b8c2c3;
+  color: var(--light-text, #b8c2c3);
   font-size: 13px;
   min-height: 2em;
   margin-bottom: 0;
@@ -63,17 +63,17 @@ const labels = {
 .analysis-stages progress {
   width: 100%;
   height: 8px;
-  accent-color: #f89842;
+  accent-color: var(--light-warm, #f89842);
   margin-top: 18px;
 }
 .analysis-stages [data-status='running'] {
-  border-color: #f89842;
+  border-color: var(--light-warm-line, #f89842);
 }
 .analysis-stages [data-status='failed'] {
-  border-color: #ea7070;
+  border-color: var(--light-red-line, #ea7070);
 }
 .analysis-stages [data-status='completed'] {
-  border-color: #5a9e88;
+  border-color: var(--light-green-line, #5a9e88);
 }
 @media (max-width: 650px) {
   .analysis-stages {

@@ -1,7 +1,5 @@
 <script setup lang="ts">
 import { version } from '../../package.json'
-import { isDesktopRuntime } from '@/app/runtime'
-const desktop = isDesktopRuntime()
 import { onMounted, onBeforeUnmount, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import AppIcon from '@/components/AppIcon.vue'
@@ -12,6 +10,7 @@ import { useToastStore } from '@/stores/toast'
 import { errorMessage } from '@/api/http'
 import { featureFlags, hasMocks, mockModules } from '@/app/config'
 import { moduleNavigation } from '@/app/modules'
+import { backgroundTheme as theme, setBackgroundTheme } from '@/app/theme'
 const route = useRoute()
 const router = useRouter()
 const auth = useAuthStore()
@@ -24,6 +23,15 @@ onMounted(() => window.addEventListener('focus', refreshSocial))
 onBeforeUnmount(() => window.removeEventListener('focus', refreshSocial))
 const toast = useToastStore()
 const mobileOpen = ref(false)
+const themes = [
+  { value: 'dark', label: '深色' },
+  { value: 'light', label: '浅色' },
+] as const
+watch(theme, (value) => (document.documentElement.dataset.theme = value), {
+  immediate: true,
+  flush: 'sync',
+})
+
 const nav = moduleNavigation
 const active = (path: string) =>
   path === '/friends' && route.meta.featureId === 'social'
@@ -49,7 +57,11 @@ async function signOut() {
 }
 </script>
 <template>
-  <div class="workspace" :class="{ 'training-workspace': route.meta.featureId === 'training' }">
+  <div
+    class="workspace"
+    :class="{ 'training-workspace': route.meta.featureId === 'training' }"
+    :data-theme="theme"
+  >
     <button
       v-if="mobileOpen"
       class="sidebar-backdrop"
@@ -61,7 +73,6 @@ async function signOut() {
         ><span class="brand-mark"><AppIcon name="crosshair" :size="25" /></span
         ><span>CS DEMO<span class="brand-sub">MASTER</span></span></RouterLink
       >
-      <div class="workspace-caption">PLAYER WORKSPACE <span>v{{ version }}</span></div>
       <nav aria-label="主导航">
         <RouterLink
           v-for="item in nav"
@@ -79,17 +90,28 @@ async function signOut() {
         >
       </nav>
       <div class="sidebar-bottom">
-        <div class="local-note">
-          <AppIcon name="shield" /><strong>{{
-            desktop ? '你的 Demo，留在本地。' : '上传 Demo，云端复盘。'
-          }}</strong>
-          <p>
-            {{
-              desktop ? '上传解析数据，开启下一次进步。' : '选择比赛中的玩家，回看每个关键回合。'
-            }}
-          </p>
+        <fieldset class="background-theme">
+          <legend>背景主题</legend>
+          <div class="theme-options">
+            <label v-for="option in themes" :key="option.value" class="theme-option">
+              <input
+                class="visually-hidden"
+                type="radio"
+                name="background-theme"
+                :value="option.value"
+                :checked="theme === option.value"
+                @change="setBackgroundTheme(option.value)"
+              />
+              <span class="theme-option-label">
+                <span class="theme-swatch" :class="option.value" aria-hidden="true" />
+                {{ option.label }}
+              </span>
+            </label>
+          </div>
+        </fieldset>
+        <div class="team-credit">
+          Software Clan <span>v{{ version }}</span>
         </div>
-        <div class="team-credit"><span class="online-dot" /> SOFTWARE_CLAN <span>{{ version }}</span></div>
       </div>
     </aside>
     <div class="workspace-main">
@@ -125,10 +147,64 @@ async function signOut() {
         </div>
       </header>
       <main id="main-content" class="main-content"><slot /></main>
-      <footer class="page-footer">
-        <span>CS DEMO MASTER <span class="muted">/</span> 每一回合，都有答案。</span
-        ><span>BUILT BY SOFTWARE_CLAN</span>
-      </footer>
+      <footer class="page-footer"><span>CS Demo Master</span><span>Software Clan</span></footer>
     </div>
   </div>
 </template>
+<style scoped>
+.background-theme {
+  min-width: 0;
+  margin: 0 0 20px;
+  padding: 0;
+  border: 0;
+}
+.background-theme legend {
+  margin-bottom: 9px;
+  padding: 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.theme-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.theme-option {
+  cursor: pointer;
+}
+.theme-option-label {
+  display: flex;
+  min-height: 38px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.theme-option input:checked + .theme-option-label {
+  border-color: var(--orange);
+  background: var(--shell-selected);
+  color: var(--shell-text);
+}
+.theme-option input:focus-visible + .theme-option-label {
+  outline: 2px solid var(--orange);
+  outline-offset: 2px;
+}
+.theme-option:hover .theme-option-label {
+  color: var(--shell-text);
+}
+.theme-swatch {
+  width: 12px;
+  height: 12px;
+  border: 1px solid #81827e;
+  border-radius: 50%;
+}
+.theme-swatch.dark {
+  background: #181a1c;
+}
+.theme-swatch.light {
+  background: #f7f2e9;
+}
+</style>

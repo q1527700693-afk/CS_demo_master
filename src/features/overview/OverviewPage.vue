@@ -6,6 +6,7 @@ import AsyncState from '@/components/AsyncState.vue'
 import { useAuthStore } from '@/stores/auth'
 import { listReplays } from '@/features/replay/api'
 import { useUploadTask } from '@/features/replay/upload-task'
+import TrainingBests from '@/features/training/TrainingBests.vue'
 import { isDesktopRuntime } from '@/app/runtime'
 import { initialReports } from '@/mocks/data'
 import { featureFlags, mockModules } from '@/app/config'
@@ -25,35 +26,27 @@ const completed = computed(() => items.value.filter((x) => x.status === 'complet
 const metrics = computed(() => [
   {
     label: '已复盘对局',
-    value: String(completed.value.length).padStart(2, '0'),
+    value: completed.value.length,
     unit: '场',
     icon: 'replay',
-    detail: '把每一场经验留下来',
   },
   {
     label: '覆盖地图',
-    value: String(new Set(completed.value.map((r) => r.map)).size).padStart(2, '0'),
+    value: new Set(completed.value.map((r) => r.map)).size,
     unit: '张',
     icon: 'map',
-    detail: '已完成报告涉及的地图',
   },
   {
     label: '处理中',
-    value: String(
-      items.value.filter((r) => r.status === 'analyzing' || r.status === 'queued').length,
-    ).padStart(2, '0'),
+    value: items.value.filter((r) => r.status === 'analyzing' || r.status === 'queued').length,
     unit: '份',
     icon: 'clock',
-    detail: '等待解析或分析的记录',
   },
   {
     label: '待处理记录',
-    value: String(
-      items.value.filter((r) => r.status === 'failed' || r.status === 'uploaded').length,
-    ).padStart(2, '0'),
+    value: items.value.filter((r) => r.status === 'failed' || r.status === 'uploaded').length,
     unit: '份',
     icon: 'replay',
-    detail: '待选人或需要重新处理',
   },
 ])
 async function load() {
@@ -111,110 +104,235 @@ watch(
 )
 </script>
 <template>
-  <section class="page-heading">
-    <div>
-      <div class="eyebrow">YOUR NEXT ROUND STARTS HERE</div>
-      <h1>
-        {{ auth.user ? `欢迎回来，${auth.user.nickname}` : '把上一场，变成下一场的优势'
-        }}<span class="orange">.</span>
-      </h1>
-      <p>看懂关键回合，找到训练方向，和对的人一起上场。</p>
-    </div>
-    <RouterLink v-if="featureFlags.replay" to="/replays/new" class="button primary"
-      ><AppIcon name="plus" :size="18" />新建复盘</RouterLink
+  <div class="overview-page">
+    <header class="overview-heading">
+      <h1>总览</h1>
+    </header>
+
+    <section
+      v-if="featureFlags.replay || featureFlags.training || featureFlags.lobby"
+      class="overview-actions"
+      :class="{
+        'with-replay': featureFlags.replay && (featureFlags.training || featureFlags.lobby),
+      }"
+      aria-label="常用功能"
     >
-  </section>
-  <section class="hero-panel">
-    <div class="hero-copy">
-      <div class="eyebrow">REVIEW. PRACTICE. REPEAT.</div>
-      <h2>打得更多，<br />也要<span>看得更清楚。</span></h2>
-      <p>
-        从一份对局数据开始，回看交火、经济与道具，<br class="desktop-break" />让下一次练习有的放矢。
-      </p>
-      <RouterLink v-if="featureFlags.replay" to="/replays/new" class="button primary"
-        >开始我的复盘 <AppIcon name="arrow" :size="18"
-      /></RouterLink>
-      <div class="hero-footnote">
-        <AppIcon name="shield" :size="14" />
-        {{ desktop ? '原始录像留在本地 · 报告默认私有' : '云端解析 Demo · 报告默认私有' }}
-      </div>
-    </div>
-    <div class="hero-radar" aria-hidden="true">
-      <div class="radar-grid" />
-      <div class="radar-ring ring-one" />
-      <div class="radar-ring ring-two" />
-      <div class="radar-ring ring-three" />
-      <div class="radar-scan" />
-      <div class="radar-axis axis-x" />
-      <div class="radar-axis axis-y" />
-      <div class="radar-center"><AppIcon name="crosshair" :size="40" /></div>
-      <i class="radar-dot dot-one" /><i class="radar-dot dot-two" /><i
-        class="radar-dot dot-three"
-      />
-      <div class="radar-label label-a">A · EXECUTE</div>
-      <div class="radar-label label-b">MID CONTROL</div>
-      <span class="radar-caption">MATCH INTELLIGENCE / 01</span>
-    </div>
-  </section>
-  <AsyncState v-if="featureFlags.replay" :loading="loading" :error="error" @retry="load"
-    ><div class="section-heading">
-      <h2>
-        状态一览 <span v-if="!auth.user && mockModules.replay" class="inline-hint">示例对局</span>
-      </h2>
-      <span class="muted small-text">{{ completed.length }} 场已完成分析</span>
-    </div>
-    <section class="metrics-grid">
-      <article v-for="metric in metrics" :key="metric.label" class="metric">
-        <div class="metric-top">
-          <span>{{ metric.label }}</span
-          ><AppIcon :name="metric.icon" :size="17" />
-        </div>
-        <div class="metric-value">
-          {{ metric.value }}<small>{{ metric.unit }}</small>
-        </div>
-        <p>{{ metric.detail }}</p>
-      </article>
-    </section>
-    <p v-for="warning in warnings" :key="warning" class="muted small-text" role="status">
-      {{ warning }}
-    </p>
-    <section class="panel recent-panel">
-      <div class="panel-heading">
+      <article v-if="featureFlags.replay" class="panel replay-action">
+        <div class="overview-action-icon"><AppIcon name="replay" :size="23" /></div>
         <div>
-          <h2>最近的复盘</h2>
-          <p>每一场比赛，都值得再看一眼。</p>
+          <h2>Demo 复盘</h2>
+          <p>
+            {{
+              desktop
+                ? '在本机解析比赛录像，按回合查看对局数据。'
+                : '上传比赛录像，查看指定玩家的回合、经济和道具记录。'
+            }}
+          </p>
         </div>
-        <button
-          class="button secondary compact"
-          :disabled="loading"
-          aria-label="刷新最近复盘"
-          @click="load"
-        >
-          刷新
-        </button>
-        <RouterLink to="/replays" class="text-link"
-          >全部对局 <AppIcon name="arrow" :size="16"
-        /></RouterLink>
+        <RouterLink to="/replays/new" class="button primary">
+          <AppIcon name="plus" :size="17" />新建复盘
+        </RouterLink>
+      </article>
+
+      <div v-if="featureFlags.training || featureFlags.lobby" class="overview-shortcuts">
+        <RouterLink v-if="featureFlags.training" to="/training" class="panel overview-shortcut">
+          <span class="overview-action-icon"><AppIcon name="crosshair" :size="22" /></span>
+          <span class="overview-shortcut-copy">
+            <strong>瞄准训练</strong>
+            <small>点射、反应测试、跟枪等五种练习</small>
+          </span>
+          <AppIcon name="arrow" :size="16" />
+        </RouterLink>
+        <RouterLink v-if="featureFlags.lobby" to="/lobbies" class="panel overview-shortcut">
+          <span class="overview-action-icon squad"><AppIcon name="users" :size="22" /></span>
+          <span class="overview-shortcut-copy">
+            <strong>校园车队</strong>
+            <small>查看招募或发布组队</small>
+          </span>
+          <AppIcon name="arrow" :size="16" />
+        </RouterLink>
       </div>
-      <ReplayTable :items="items.slice(0, 3)" /></section
-  ></AsyncState>
-  <div v-if="featureFlags.training || featureFlags.lobby" class="quick-grid">
-    <RouterLink v-if="featureFlags.training" to="/training" class="quick-link"
-      ><div class="quick-icon"><AppIcon name="crosshair" :size="26" /></div>
-      <div>
-        <span class="eyebrow">WARM UP</span>
-        <h3>先练一组，再上场。</h3>
-        <p>浏览器即开的定位与反应训练</p>
-      </div>
-      <AppIcon name="up" /></RouterLink
-    ><RouterLink v-if="featureFlags.lobby" to="/lobbies" class="quick-link"
-      ><div class="quick-icon green"><AppIcon name="users" :size="26" /></div>
-      <div>
-        <span class="eyebrow">FIND YOUR FIVE</span>
-        <h3>下一场，一起打。</h3>
-        <p>找到校园里与你默契的队友</p>
-      </div>
-      <AppIcon name="up"
-    /></RouterLink>
+    </section>
+
+    <TrainingBests
+      v-if="featureFlags.training && auth.user"
+      :key="auth.user.id"
+      :owner="auth.user"
+    />
+
+    <AsyncState
+      v-if="featureFlags.replay && (auth.user || mockModules.replay)"
+      :loading="loading"
+      :error="error"
+      @retry="load"
+    >
+      <section class="overview-replays" aria-labelledby="overview-replay-title">
+        <h2 id="overview-replay-title">
+          复盘统计 <span v-if="!auth.user && mockModules.replay" class="inline-hint">示例对局</span>
+        </h2>
+        <dl class="overview-metrics">
+          <div v-for="metric in metrics" :key="metric.label" class="panel overview-metric">
+            <dt><AppIcon :name="metric.icon" :size="16" />{{ metric.label }}</dt>
+            <dd>
+              {{ metric.value }}<small>{{ metric.unit }}</small>
+            </dd>
+          </div>
+        </dl>
+        <p v-for="warning in warnings" :key="warning" class="muted small-text" role="status">
+          {{ warning }}
+        </p>
+      </section>
+      <section class="panel recent-panel" aria-labelledby="recent-replay-title">
+        <div class="panel-heading">
+          <h2 id="recent-replay-title">最近复盘</h2>
+          <div class="recent-actions">
+            <button
+              class="button secondary compact"
+              :disabled="loading"
+              aria-label="刷新最近复盘"
+              @click="load"
+            >
+              刷新
+            </button>
+            <RouterLink to="/replays" class="text-link">
+              全部对局 <AppIcon name="arrow" :size="16" />
+            </RouterLink>
+          </div>
+        </div>
+        <ReplayTable :items="items.slice(0, 3)" />
+      </section>
+    </AsyncState>
   </div>
 </template>
+
+<style scoped>
+.overview-heading {
+  margin-bottom: 22px;
+}
+.overview-heading h1 {
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+.overview-actions {
+  display: grid;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+.overview-actions.with-replay {
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+}
+.replay-action {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  gap: 15px;
+  padding: clamp(20px, 3vw, 34px);
+  border-color: var(--overview-feature-line, #4b382a);
+  background: var(--overview-feature-bg, #23201e);
+}
+.replay-action h2 {
+  font-size: clamp(21px, 2.2vw, 29px);
+}
+.replay-action p {
+  margin-top: 6px;
+  color: var(--muted);
+}
+.overview-action-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 9px;
+  background: var(--overview-accent-tint, #342820);
+  color: var(--orange);
+}
+.overview-action-icon.squad {
+  background: var(--overview-green-tint, #26332e);
+  color: var(--green);
+}
+.overview-shortcuts {
+  display: grid;
+  grid-auto-rows: 1fr;
+  gap: 12px;
+}
+.overview-actions:not(.with-replay) .overview-shortcuts {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+}
+.overview-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 17px;
+  color: var(--workspace-text, #e9ebed);
+}
+.overview-shortcut:hover {
+  border-color: var(--orange);
+}
+.overview-shortcut:focus-visible {
+  outline-offset: 2px;
+}
+.overview-shortcut-copy {
+  flex: 1;
+  min-width: 0;
+}
+.overview-shortcut-copy strong,
+.overview-shortcut-copy small {
+  display: block;
+}
+.overview-shortcut-copy small {
+  margin-top: 5px;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.overview-shortcut > svg {
+  flex-shrink: 0;
+  color: var(--muted);
+}
+.overview-replays {
+  margin-bottom: 24px;
+}
+.overview-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 12px 0 0;
+}
+.overview-metric {
+  padding: 15px 17px;
+}
+.overview-metric dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.overview-metric dd {
+  margin: 8px 0 0;
+  font-size: 25px;
+  font-variant-numeric: tabular-nums;
+}
+.overview-metric dd small {
+  margin-left: 5px;
+  color: var(--muted);
+}
+.recent-actions {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+}
+@media (max-width: 800px) {
+  .overview-actions.with-replay {
+    grid-template-columns: 1fr;
+  }
+  .overview-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 440px) {
+  .recent-actions {
+    gap: 8px;
+  }
+}
+</style>

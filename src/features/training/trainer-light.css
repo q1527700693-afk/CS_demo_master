@@ -1,0 +1,100 @@
+:host([data-theme='light']) {
+  --background: var(--workspace-bg);
+  --panel: var(--light-surface);
+  --line: var(--light-line);
+  --text: var(--light-text);
+  --muted: var(--light-muted);
+  --accent: var(--light-warm);
+  color-scheme: light;
+}
+
+:host([data-theme='light'])
+  :is(.topbar, .mode-card, .guide-panel, .chart-panel, .records-panel, .settings-drawer, .dialog) {
+  background: var(--panel);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+:host([data-theme='light']) :is(.mode-grid, .result-grid, .config-tabs, th, td) {
+  border-color: var(--line);
+}
+
+:host([data-theme='light']) .mode-grid {
+  background: var(--line);
+}
+
+:host([data-theme='light'])
+  :is(.filter-tabs button, .segmented button, .secondary, select, input[type='number']) {
+  background: var(--light-subtle);
+  border-color: var(--line);
+  color: var(--text);
+}
+
+:host([data-theme='light']) :is(.mode-card:hover, .secondary:hover, .filter-tabs button:hover) {
+  background: var(--light-hover);
+}
+
+:host([data-theme='light'])
+  :is(.mode-card.selected, .segmented button.selected, .filter-tabs button.selected) {
+  background: var(--light-warm-bg);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+:host([data-theme='light'])
+  :is(.config-tabs button.active, .mode-card.selected span, .result-primary) {
+  color: var(--accent);
+}
+
+:host([data-theme='light'])
+  :is(
+    .nav button:not(.active),
+    .config-tabs button:not(.active),
+    .setting-label,
+    .setting-hint,
+    .check-row,
+    .color-row,
+    .summary,
+    .icon-button,
+    .mode-card small,
+    .mode-card em,
+    .dialog p,
+    .stage-menu p,
+    .stage-menu small,
+    .menu-kicker,
+    .result-grid span,
+    .guide-panel p,
+    .guide-panel li,
+    .guide-panel dd,
+    .guide-panel dt,
+    .muted,
+    .chart-empty,
+    .mobile-note,
+    th
+  ) {
+  color: var(--muted);
+}
+
+:host([data-theme='light'])
+  :is(.setting-label output, td, td strong, .result-grid strong, .empty-state h2, .text-button) {
+  color: var(--text);
+}
+
+:host([data-theme='light']) .primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+:host([data-theme='light']) .primary:hover {
+  background: var(--primary-hover);
+}
+
+:host([data-theme='light']) :is(.stage-menu, .reaction-mode .stage-menu) {
+  background: var(--panel);
+  border-color: var(--accent);
+  color: var(--text);
+}
+
+:host([data-theme='light']) :is(.input-range, .check-row input) {
+  accent-color: var(--accent);
+}

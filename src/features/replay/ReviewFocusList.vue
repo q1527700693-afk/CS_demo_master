@@ -42,8 +42,8 @@ defineEmits<{ select: [focus: ReviewFocus] }>()
 </template>
 <style scoped>
 .focus-card .positive-label {
-  color: #9ccbb5;
-  background: rgba(115, 184, 151, 0.12);
+  color: var(--light-green, #9ccbb5);
+  background: var(--light-green-bg, rgba(115, 184, 151, 0.12));
 }
 .focus-card {
   display: flex;
@@ -57,7 +57,7 @@ defineEmits<{ select: [focus: ReviewFocus] }>()
 }
 .focus-index {
   font-size: 12px;
-  color: #6d7882;
+  color: var(--light-blue, #6d7882);
   font-variant-numeric: tabular-nums;
   padding-top: 4px;
 }
@@ -71,11 +71,11 @@ defineEmits<{ select: [focus: ReviewFocus] }>()
   align-items: center;
   flex-wrap: wrap;
   font-size: 11px;
-  color: #9ca9b5;
+  color: var(--light-blue, #9ca9b5);
   margin-bottom: 8px;
 }
 .priority-label {
-  color: #edbd82;
+  color: var(--light-warm, #edbd82);
 }
 .focus-body h3 {
   font-size: 15px;
@@ -83,12 +83,12 @@ defineEmits<{ select: [focus: ReviewFocus] }>()
 }
 .focus-fact {
   font-size: 12px;
-  color: #c1c9d0;
+  color: var(--light-text, #c1c9d0);
   overflow-wrap: anywhere;
 }
 .focus-action {
   font-size: 12px;
-  color: #8d9aa5;
+  color: var(--light-blue, #8d9aa5);
   margin-top: 8px;
 }
 .focus-jump {
@@ -96,16 +96,16 @@ defineEmits<{ select: [focus: ReviewFocus] }>()
   flex-direction: column;
   align-items: center;
   gap: 5px;
-  border: 1px solid #35404a;
-  background: #202a32;
-  color: #b9d3e0;
+  border: 1px solid var(--light-blue-line, #35404a);
+  background: var(--light-blue-bg, #202a32);
+  color: var(--light-blue, #b9d3e0);
   padding: 9px 10px;
   border-radius: 6px;
   font-size: 11px;
   flex-shrink: 0;
 }
 .focus-jump:hover {
-  background: #303f49;
+  background: var(--light-hover, #303f49);
 }
 .compact .focus-card {
   padding: 16px 0;

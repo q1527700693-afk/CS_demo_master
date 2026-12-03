@@ -63,16 +63,16 @@ onUnmounted(() => {
   width: max-content;
   max-width: calc(100vw - 32px);
   padding: 14px 18px;
-  border: 1px solid #536d7a;
+  border: 1px solid var(--light-blue-line, #536d7a);
   border-radius: 12px;
-  background: #18252e;
-  color: #e1edf4;
+  background: var(--light-blue-bg, #18252e);
+  color: var(--light-blue, #e1edf4);
   box-shadow: 0 8px 28px #0006;
   font-size: 13px;
 }
 .web-update-notice p {
   margin: 5px 0 0;
-  color: #a5bbc9;
+  color: var(--light-blue, #a5bbc9);
   font-size: 12px;
 }
 .web-update-notice button {

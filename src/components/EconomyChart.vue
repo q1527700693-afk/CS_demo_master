@@ -6,28 +6,32 @@ import { GridComponent, LegendComponent, TooltipComponent } from 'echarts/compon
 import { CanvasRenderer } from 'echarts/renderers'
 import type { EChartsType } from 'echarts/core'
 import type { Report } from '@/types'
+import { backgroundTheme } from '@/app/theme'
 use([LineChart, GridComponent, LegendComponent, TooltipComponent, CanvasRenderer])
 const props = defineProps<{ rounds: Report['rounds'] }>()
 const container = ref<HTMLElement | null>(null)
 let chart: EChartsType | undefined
 let observer: ResizeObserver | undefined
 function render() {
+  const light = backgroundTheme.value === 'light'
+  const text = light ? '#5e6057' : '#989c9f'
+  const line = light ? '#d1c8ba' : '#383a3d'
   chart?.setOption({
     backgroundColor: 'transparent',
-    color: ['#ec995b', '#83b8a9'],
+    color: light ? ['#98471f', '#356452'] : ['#ec995b', '#83b8a9'],
     tooltip: { trigger: 'axis' },
-    legend: { top: 0, right: 0, textStyle: { color: '#989c9f' } },
+    legend: { top: 0, right: 0, textStyle: { color: text } },
     grid: { left: 44, right: 15, top: 40, bottom: 28 },
     xAxis: {
       type: 'category',
       data: props.rounds.map((x) => x.round),
-      axisLine: { lineStyle: { color: '#383a3d' } },
-      axisLabel: { color: '#989c9f' },
+      axisLine: { lineStyle: { color: line } },
+      axisLabel: { color: text },
     },
     yAxis: {
       type: 'value',
-      axisLabel: { color: '#989c9f', formatter: (v: number) => `${v / 1000}k` },
-      splitLine: { lineStyle: { color: '#2b2d30' } },
+      axisLabel: { color: text, formatter: (v: number) => `${v / 1000}k` },
+      splitLine: { lineStyle: { color: light ? line : '#2b2d30' } },
     },
     series: [
       {
@@ -58,7 +62,7 @@ onMounted(() => {
     observer.observe(container.value)
   }
 })
-watch(() => props.rounds, render)
+watch([() => props.rounds, backgroundTheme], render)
 onUnmounted(() => {
   observer?.disconnect()
   chart?.dispose()

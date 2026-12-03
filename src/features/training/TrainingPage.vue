@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue'
+import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { errorMessage } from '@/api/http'
 import { loadTrainerModule, waitForTrainerStartup } from './loader'
 import type { MountedTrainer } from './loader'
@@ -7,7 +7,9 @@ import { trackStartup } from '@/app/startup-tasks'
 import { useAuthStore } from '@/stores/auth'
 import { useToastStore } from '@/stores/toast'
 import { TOKEN_KEY } from '@/app/config'
+import { backgroundTheme } from '@/app/theme'
 import { recordTrainingSession } from './records'
+import trainerLightStyles from './trainer-light.css?inline'
 
 const container = ref<HTMLElement | null>(null)
 const auth = useAuthStore()
@@ -17,6 +19,10 @@ const error = ref('')
 let trainer: MountedTrainer | undefined
 let disposed = false
 let attempt = 0
+function applyTheme() {
+  trainer?.element.setAttribute('data-theme', backgroundTheme.value)
+}
+watch(backgroundTheme, applyTheme)
 function sessionToken(): string | null {
   try {
     return localStorage.getItem(TOKEN_KEY)
@@ -54,12 +60,13 @@ async function mount() {
         )
           return
         if (recordTrainingSession(owner, session) === 'unavailable')
-          toast.show(
-            '本机名片战绩未能保存，请检查浏览器存储空间。游戏原有记录仍由训练模块管理。',
-            'error',
-          )
+          toast.show('本机最高战绩未能保存，请检查浏览器存储空间。', 'error')
       },
     })
+    const appearance = document.createElement('style')
+    appearance.textContent = trainerLightStyles
+    trainer.element.shadowRoot?.append(appearance)
+    applyTheme()
   } catch (cause) {
     if (disposed || current !== attempt) return
     trainer?.destroy()

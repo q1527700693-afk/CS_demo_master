@@ -5,6 +5,7 @@ import { roundRows } from './report-data'
 import { valueText, weaponName, metricDefinitions, type ReviewFocus } from './review-presentation'
 import ReportChart from './ReportChart.vue'
 import ReviewFocusList from './ReviewFocusList.vue'
+import { backgroundTheme } from '@/app/theme'
 const props = defineProps<{
   report: AnalysisReport
   details: ReplayDetails | null
@@ -40,28 +41,53 @@ const sideStats = computed(() =>
     }
   }),
 )
-const common = {
+const chartColors = computed(() =>
+  backgroundTheme.value === 'light'
+    ? {
+        text: '#5e6057',
+        line: '#d1c8ba',
+        own: '#98471f',
+        enemy: '#3e6074',
+        kills: '#356452',
+        deaths: '#922e40',
+      }
+    : {
+        text: '#96a4af',
+        line: '#34404a',
+        own: '#edb078',
+        enemy: '#839abf',
+        kills: '#8dbbb1',
+        deaths: '#b47b7e',
+      },
+)
+const common = computed(() => ({
   backgroundColor: 'transparent',
-  textStyle: { color: '#96a4af', fontFamily: 'Microsoft YaHei, sans-serif' },
+  textStyle: { color: chartColors.value.text, fontFamily: 'Microsoft YaHei, sans-serif' },
   tooltip: { trigger: 'axis', renderMode: 'richText' },
   grid: { left: 36, right: 15, top: 34, bottom: 30 },
   xAxis: {
     type: 'category',
     data: [] as number[],
-    axisLine: { lineStyle: { color: '#34404a' } },
+    axisLine: { lineStyle: { color: chartColors.value.line } },
     axisTick: { show: false },
   },
   yAxis: {
     type: 'value',
     minInterval: 1,
-    splitLine: { lineStyle: { color: '#28323a', type: 'dashed' } },
+    splitLine: { lineStyle: { color: chartColors.value.line, type: 'dashed' } },
   },
-  legend: { top: 0, right: 0, textStyle: { color: '#a7b3be' }, itemWidth: 9, itemHeight: 9 },
-}
+  legend: {
+    top: 0,
+    right: 0,
+    textStyle: { color: chartColors.value.text },
+    itemWidth: 9,
+    itemHeight: 9,
+  },
+}))
 const performance = computed(() => ({
-  ...common,
+  ...common.value,
   xAxis: {
-    ...common.xAxis,
+    ...common.value.xAxis,
     name: '回合',
     nameLocation: 'middle',
     nameGap: 24,
@@ -72,30 +98,30 @@ const performance = computed(() => ({
       name: '击杀',
       type: 'bar',
       barMaxWidth: 16,
-      itemStyle: { color: '#8dbbb1', borderRadius: [3, 3, 0, 0] },
+      itemStyle: { color: chartColors.value.kills, borderRadius: [3, 3, 0, 0] },
       data: rows.value.map((r) => r.stats.kills ?? null),
     },
     {
       name: '死亡',
       type: 'bar',
       barMaxWidth: 8,
-      itemStyle: { color: '#b47b7e', borderRadius: [2, 2, 0, 0] },
+      itemStyle: { color: chartColors.value.deaths, borderRadius: [2, 2, 0, 0] },
       data: rows.value.map((r) => r.stats.deaths ?? null),
     },
   ],
 }))
 const economy = computed(() => ({
-  ...common,
-  xAxis: { ...common.xAxis, data: rows.value.map((r) => r.round_num) },
-  yAxis: { ...common.yAxis, axisLabel: { formatter: (v: number) => `${v / 1000}千` } },
+  ...common.value,
+  xAxis: { ...common.value.xAxis, data: rows.value.map((r) => r.round_num) },
+  yAxis: { ...common.value.yAxis, axisLabel: { formatter: (v: number) => `${v / 1000}千` } },
   series: [
     {
       name: '我方装备',
       type: 'line',
       symbolSize: 4,
       lineStyle: { width: 2 },
-      itemStyle: { color: '#edb078' },
-      areaStyle: { color: '#edb078', opacity: 0.07 },
+      itemStyle: { color: chartColors.value.own },
+      areaStyle: { color: chartColors.value.own, opacity: 0.07 },
       data: rows.value.map((r) => r.ownEconomy),
       connectNulls: false,
     },
@@ -104,7 +130,7 @@ const economy = computed(() => ({
       type: 'line',
       symbolSize: 4,
       lineStyle: { width: 2, type: 'dashed' },
-      itemStyle: { color: '#839abf' },
+      itemStyle: { color: chartColors.value.enemy },
       data: rows.value.map((r) => r.enemyEconomy),
       connectNulls: false,
     },
@@ -249,7 +275,7 @@ const economy = computed(() => ({
 }
 .impact-summary span {
   font-size: 11px;
-  color: #9aa8b3;
+  color: var(--light-blue, #9aa8b3);
 }
 .impact-summary strong {
   font-size: 24px;
@@ -259,7 +285,7 @@ const economy = computed(() => ({
 .impact-summary i {
   font-style: normal;
   font-size: 13px;
-  color: #758591;
+  color: var(--light-blue, #758591);
   font-weight: 400;
 }
 .review-text-button {
@@ -279,7 +305,7 @@ const economy = computed(() => ({
 }
 .side-summary small {
   font-size: 11px;
-  color: #84939f;
+  color: var(--light-blue, #84939f);
 }
 .side-summary strong {
   text-align: right;
@@ -300,7 +326,7 @@ const economy = computed(() => ({
 }
 .side-track {
   height: 4px;
-  background: #29333b;
+  background: var(--light-blue-bg, #29333b);
   align-self: center;
   border-radius: 3px;
   overflow: hidden;
@@ -318,7 +344,7 @@ const economy = computed(() => ({
   border-top: 1px solid var(--line);
   margin: 5px 0 16px;
   font-size: 12px;
-  color: #9babb7;
+  color: var(--light-blue, #9babb7);
 }
 .weapon-bar {
   display: grid;
@@ -329,7 +355,7 @@ const economy = computed(() => ({
   font-size: 12px;
 }
 .weapon-bar > div {
-  background: #26313a;
+  background: var(--light-blue-bg, #26313a);
   height: 5px;
   border-radius: 3px;
   overflow: hidden;

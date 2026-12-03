@@ -306,9 +306,9 @@ onBeforeUnmount(() => {
   color: var(--muted);
 }
 .social-tabs button.selected {
-  background: #34291f;
+  background: var(--light-warm-bg, #34291f);
   color: var(--orange);
-  border-color: #65472f;
+  border-color: var(--light-warm-line, #65472f);
 }
 .social-tabs span {
   margin-left: 5px;
