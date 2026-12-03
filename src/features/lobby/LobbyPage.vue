@@ -5,6 +5,8 @@ import AppIcon from '@/components/AppIcon.vue'
 import AsyncState from '@/components/AsyncState.vue'
 import CommunityNav from '@/components/CommunityNav.vue'
 import PlayerIdentity from '@/components/PlayerIdentity.vue'
+import { ApiError } from '@/api/http'
+import LobbyPlayerPlatformId from './LobbyPlayerPlatformId.vue'
 import {
   createLobby,
   getLobby,
@@ -15,6 +17,13 @@ import {
   kickClaimant,
   listLobbies,
 } from './api'
+import {
+  formatLobbyDescription,
+  LOBBY_DESCRIPTION_LIMIT,
+  lobbyPlatforms,
+  parseLobbyDescription,
+  type LobbyPlatform,
+} from './platforms'
 import { lobbyModes } from './types'
 import type { Lobby, LobbyInput, LobbyMode } from './types'
 import { getMyProfile } from '@/features/profile/api'
@@ -36,6 +45,7 @@ const creating = ref(false)
 const saving = ref(false)
 const formError = ref('')
 const profileHint = ref('')
+const platform = ref<LobbyPlatform | ''>('')
 const busy = ref(false)
 const detail = ref<Lobby | null>(null)
 const detailLoading = ref(false)
@@ -52,6 +62,21 @@ const form = reactive<LobbyInput>({
   team_code: '',
 })
 const pages = computed(() => Math.max(1, Math.ceil(total.value / 12)))
+const selectedPlatform = computed(() => (platform.value ? lobbyPlatforms[platform.value] : null))
+const notesLimit = computed(() => {
+  const selected = selectedPlatform.value
+  return LOBBY_DESCRIPTION_LIMIT - (selected ? formatLobbyDescription(selected, '').length + 1 : 0)
+})
+const listingCards = computed(() =>
+  items.value.map((lobby) => ({ lobby, ...parseLobbyDescription(lobby.description) })),
+)
+const detailListing = computed(() => parseLobbyDescription(detail.value?.description ?? null))
+const detailCodeLabel = computed(() => detailListing.value.platform?.codeLabel ?? '组队码')
+const detailPlatformIdentity = computed(() =>
+  auth.user && (detail.value?.is_owner || detail.value?.is_claimed)
+    ? detailListing.value.platform?.identity
+    : undefined,
+)
 let revision = 0
 let detailRevision = 0
 let createRevision = 0
@@ -102,7 +127,12 @@ async function loadDetail() {
     const result = await getLobby(id)
     if (current === detailRevision) detail.value = result
   } catch (cause) {
-    if (current === detailRevision) detailError.value = communityError(cause)
+    if (current === detailRevision) {
+      detailError.value =
+        cause instanceof ApiError && cause.status === 404
+          ? '这条招募已结束、删除或到期。'
+          : communityError(cause)
+    }
   } finally {
     if (current === detailRevision) detailLoading.value = false
   }
@@ -138,6 +168,11 @@ async function beginCreate() {
 async function create() {
   if (!requireLogin() || saving.value) return
   formError.value = ''
+  const selected = selectedPlatform.value
+  if (!selected) {
+    formError.value = '请选择组队平台。'
+    return
+  }
   if (!form.title.trim()) {
     formError.value = '请填写车队名称。'
     return
@@ -158,7 +193,12 @@ async function create() {
     form.team_code.trim().length > 64 ||
     /[\u0000-\u001f\u007f]/.test(form.team_code)
   ) {
-    formError.value = '请填写 4–64 个字符的游戏组队码，不包含换行或控制字符。'
+    formError.value = `请填写 4–64 个字符的${selected.codeLabel}，不包含换行或控制字符。`
+    return
+  }
+  const description = formatLobbyDescription(selected, form.description ?? '')
+  if (description.length > LOBBY_DESCRIPTION_LIMIT) {
+    formError.value = `选择该平台后，组队说明最多可填写 ${notesLimit.value} 字。`
     return
   }
   saving.value = true
@@ -167,8 +207,9 @@ async function create() {
     const result = await createLobby({
       ...form,
       title: form.title.trim(),
+      mode: platform.value === 'official' ? form.mode : 'competitive',
       team_code: form.team_code.trim(),
-      description: form.description?.trim() || null,
+      description,
       map: form.map?.trim() || null,
       region: form.region?.trim() || null,
       skill_level: form.skill_level?.trim() || null,
@@ -177,6 +218,7 @@ async function create() {
     creating.value = false
     form.title = ''
     form.team_code = ''
+    platform.value = ''
     page.value = 1
     mode.value = ''
     toast.show('车队已发布，队友领取后可查看组队码')
@@ -195,7 +237,7 @@ async function act(
 ) {
   if (!requireLogin() || busy.value) return
   const confirmations = {
-    depart: '确认发车？车队将从大厅隐藏并停止领码。',
+    depart: '结束招募后，车队将从大厅下架。其他玩家将无法打开详情或继续领码。',
     delete: '确认删除这条车队招募？',
     kick: '确认移除这位已领码玩家？对方将无法再次领取该车队组队码。',
   }
@@ -224,11 +266,11 @@ async function act(
     } else if (action === 'claim') openDetail(lobby.id)
     toast.show(
       {
-        claim: '已领取组队码，请在游戏内加入',
+        claim: '已领取组队码，请按详情提示加入房间',
         cancel: '已取消领码',
-        depart: '已发车，车队已从大厅隐藏',
+        depart: '招募已结束，车队已从大厅下架',
         delete: '车队招募已删除',
-        kick: '已移除已领码玩家',
+        kick: '已撤销领码资格',
       }[action],
     )
     await load()
@@ -241,11 +283,32 @@ async function act(
   }
 }
 async function copy(value: string, label: string) {
-  try {
-    await navigator.clipboard.writeText(value)
+  const copied = await navigator.clipboard?.writeText(value).then(
+    () => true,
+    () => false,
+  )
+  if (copied) {
     toast.show(`${label}已复制`)
+    return
+  }
+
+  // The IP-based production deployment also serves pages over HTTP.
+  const previousFocus = document.activeElement
+  const field = document.createElement('textarea')
+  field.value = value
+  field.readOnly = true
+  field.style.position = 'fixed'
+  field.style.opacity = '0'
+  document.body.append(field)
+  field.select()
+  try {
+    if (document.execCommand('copy')) toast.show(`${label}已复制`)
+    else toast.show('复制失败，请手动选择并复制。', 'error')
   } catch {
     toast.show('复制失败，请手动选择并复制。', 'error')
+  } finally {
+    field.remove()
+    if (previousFocus instanceof HTMLElement) previousFocus.focus({ preventScroll: true })
   }
 }
 function share(id: number) {
@@ -276,6 +339,7 @@ watch(
     detail.value = null
     creating.value = false
     form.team_code = ''
+    platform.value = ''
     createRevision++
     refresh()
   },
@@ -295,9 +359,7 @@ onBeforeUnmount(() => {
 <template>
   <section class="page-heading">
     <div>
-      <div class="eyebrow">FIND YOUR FIVE</div>
-      <h1>下一场，一起打<span class="orange">.</span></h1>
-      <p>看看队友的名片，领取组队码，把默契带进下一局。</p>
+      <h1>车队大厅</h1>
     </div>
     <button class="button primary" :disabled="saving" @click="beginCreate">
       <AppIcon :name="creating ? 'close' : 'plus'" :size="18" />{{
@@ -309,8 +371,8 @@ onBeforeUnmount(() => {
   <div class="lobby-explainer">
     <AppIcon name="users" :size="22" />
     <div>
-      <strong>领取组队码 → 在游戏内加入 → 队长发车</strong>
-      <p>领码仅表示有意组队，不会增加游戏内人数。请使用队长提供的组队码进入游戏房间。</p>
+      <strong>确认平台 → 领取组队码 → 到对应平台加入</strong>
+      <p>缺几人以队长填报为准。领码人数单独显示。</p>
     </div>
   </div>
   <section v-if="creating" class="panel lobby-create" aria-label="发布车队">
@@ -322,6 +384,15 @@ onBeforeUnmount(() => {
     <form class="form-stack" @submit.prevent="create">
       <fieldset :disabled="saving" class="lobby-fields">
         <div class="form-columns">
+          <label>
+            <span id="lobby-platform-label">组队平台</span>
+            <select v-model="platform" aria-labelledby="lobby-platform-label" required>
+              <option disabled value="">请选择平台</option>
+              <option v-for="(item, value) in lobbyPlatforms" :key="value" :value="value">
+                {{ item.label }}
+              </option>
+            </select>
+          </label>
           <label
             >车队名称<input
               v-model="form.title"
@@ -329,13 +400,14 @@ onBeforeUnmount(() => {
               maxlength="60"
               placeholder="例如：今晚五排，友好沟通"
           /></label>
-          <label
-            >游戏模式<select v-model="form.mode">
+          <label v-if="platform === 'official'">
+            <span id="lobby-mode-label">游戏模式</span>
+            <select v-model="form.mode" aria-labelledby="lobby-mode-label">
               <option v-for="(label, value) in lobbyModes" :key="value" :value="value">
                 {{ label }}
               </option>
-            </select></label
-          >
+            </select>
+          </label>
           <label
             >地图<input
               v-model="form.map"
@@ -353,7 +425,8 @@ onBeforeUnmount(() => {
               placeholder="选填，例如 完美 C+ / 5E 2200"
           /></label>
           <label
-            >游戏组队码<input
+            >{{ selectedPlatform?.codeLabel ?? '组队码'
+            }}<input
               v-model="form.team_code"
               required
               minlength="4"
@@ -371,7 +444,7 @@ onBeforeUnmount(() => {
               step="1"
           /></label>
           <label
-            >当前游戏内人数<input
+            >游戏内已有几人（含队长）<input
               v-model.number="form.current_players"
               type="number"
               required
@@ -384,8 +457,12 @@ onBeforeUnmount(() => {
           >组队说明<textarea
             v-model="form.description"
             rows="3"
-            maxlength="300"
-            placeholder="选填，说明开打时间、需要的位置或沟通偏好"
+            :maxlength="notesLimit"
+            :placeholder="
+              platform === 'other'
+                ? '请注明平台名称，可补充开打时间和位置要求'
+                : '选填，说明开打时间、需要的位置或沟通偏好'
+            "
           />
         </label>
       </fieldset>
@@ -414,43 +491,55 @@ onBeforeUnmount(() => {
     <AsyncState :loading="detailLoading" :error="detailError" @retry="loadDetail"
       ><template v-if="detail">
         <div class="detail-title">
-          <div>
-            <span class="eyebrow">TEAM / {{ detail.id }}</span>
-            <h2>{{ detail.title }}</h2>
-          </div>
+          <h2>{{ detail.title }}</h2>
           <span :class="['team-state', { departed: detail.status === 'departed' }]">{{
-            detail.status === 'departed' ? '已发车' : '招募中'
+            detail.status === 'departed' ? '招募已结束' : '招募中'
           }}</span>
         </div>
         <div class="team-tags">
-          <span>{{ lobbyModes[detail.mode] }}</span
+          <span class="platform-tag">{{ detailListing.platform?.label ?? '平台未注明' }}</span>
+          <span>{{
+            detailListing.platform && detailListing.platform !== lobbyPlatforms.official
+              ? '平台组队'
+              : lobbyModes[detail.mode]
+          }}</span
           ><span>{{ detail.map || '地图不限' }}</span
           ><span>{{ detail.region || '地区不限' }}</span
           ><span>{{ detail.skill_level || '水平不限' }}</span>
         </div>
-        <p class="description">{{ detail.description || '队长还没有补充组队说明。' }}</p>
+        <p v-if="detailListing.notes" class="description">{{ detailListing.notes }}</p>
         <div class="detail-columns">
           <div>
             <span class="small-text muted">队长 · 点击查看名片</span
             ><PlayerIdentity :player="detail.owner" />
+            <LobbyPlayerPlatformId
+              v-if="detailPlatformIdentity"
+              :player-id="detail.owner.user_id"
+              :identity="detailPlatformIdentity"
+              @copy="copy"
+            />
           </div>
           <div class="team-numbers">
             <strong
               >{{ detail.current_players }} / {{ detail.team_size }}
-              <small>游戏内人数</small></strong
-            ><span>还缺 {{ detail.slots_needed }} 人 · {{ detail.claim_count }} 人已领码</span
+              <small>游戏内人数 · 队长填报</small></strong
+            ><span>缺 {{ detail.slots_needed }} 人</span
             ><small>{{ new Date(detail.expires_at).toLocaleString('zh-CN') }} 到期</small>
           </div>
         </div>
         <div v-if="detail.team_code" class="team-code">
           <div>
-            <span>游戏组队码</span><code data-testid="team-code">{{ detail.team_code }}</code>
+            <span>{{ detailCodeLabel }}</span
+            ><code data-testid="team-code">{{ detail.team_code }}</code>
+            <p v-if="!detail.is_owner" class="small-text muted">
+              {{ detailListing.platform?.joinHint ?? '请先向队长确认平台，再使用组队码加入。' }}
+            </p>
           </div>
-          <button class="button primary compact" @click="copy(detail.team_code, '组队码')">
-            <AppIcon name="copy" :size="15" />复制组队码
+          <button class="button primary compact" @click="copy(detail.team_code, detailCodeLabel)">
+            <AppIcon name="copy" :size="15" />复制{{ detailCodeLabel }}
           </button>
         </div>
-        <p v-else class="code-hint">领取后可查看组队码。领取不会自动加入游戏房间。</p>
+        <p v-else class="code-hint">领取后可查看组队码，请在对应平台手动加入房间。</p>
         <div class="detail-actions">
           <template v-if="detail.is_owner"
             ><button
@@ -459,7 +548,7 @@ onBeforeUnmount(() => {
               :disabled="busy"
               @click="act(detail, 'depart')"
             >
-              确认发车</button
+              结束招募</button
             ><button
               class="button secondary compact"
               :disabled="busy"
@@ -482,7 +571,7 @@ onBeforeUnmount(() => {
             :disabled="busy"
             @click="act(detail, 'claim')"
           >
-            {{ auth.user ? '领取组队码' : '登录后领码' }}
+            {{ auth.user ? `领取${detailCodeLabel}` : '登录后领码' }}
           </button>
           <button class="button secondary compact" @click="share(detail.id)">复制车队链接</button
           ><button
@@ -497,20 +586,27 @@ onBeforeUnmount(() => {
           <h3>
             已领码玩家 <span class="muted">{{ detail.claim_count }}</span>
           </h3>
-          <span class="muted small-text">与游戏内实际成员人数分开显示</span>
         </div>
         <p v-if="!detail.claimants.length" class="muted small-text">暂时还没有人领码。</p>
         <div class="claimants">
           <article v-for="member in detail.claimants" :key="member.user_id" class="claimant">
-            <PlayerIdentity :player="member" /><span v-if="member.is_you" class="mine-label"
-              >我</span
-            ><button
+            <div class="claimant-identity">
+              <PlayerIdentity :player="member" />
+              <span v-if="member.is_you" class="mine-label">我</span>
+              <LobbyPlayerPlatformId
+                v-else-if="detailPlatformIdentity"
+                :player-id="member.user_id"
+                :identity="detailPlatformIdentity"
+                @copy="copy"
+              />
+            </div>
+            <button
               v-if="detail.is_owner"
               class="button secondary compact"
               :disabled="busy"
               @click="act(detail, 'kick', member.user_id)"
             >
-              移除领码资格
+              撤销领码资格
             </button>
           </article>
         </div>
@@ -528,7 +624,7 @@ onBeforeUnmount(() => {
         :aria-pressed="mode === value"
         @click="setMode(value)"
       >
-        {{ label }}
+        {{ value === 'competitive' ? '竞技 / 平台组队' : label }}
       </button>
     </div>
     <button class="button secondary compact" :disabled="loading || busy" @click="refresh">
@@ -539,59 +635,46 @@ onBeforeUnmount(() => {
     <div class="lobby-count muted small-text">{{ total }} 支招募中的车队 · 按最新发布排序</div>
     <div v-if="!items.length" class="state-panel">
       <AppIcon name="users" :size="32" />
-      <h3>好车队，从一次招募开始。</h3>
-      <p>当前模式暂无车队，发布你的组队计划吧。</p>
+      <h3>当前模式暂无招募</h3>
     </div>
     <div class="team-grid">
       <article
-        v-for="lobby in items"
+        v-for="{ lobby, platform: listingPlatform, notes } in listingCards"
         :key="lobby.id"
         class="panel team-card"
         :data-lobby-id="lobby.id"
       >
         <div class="team-card-top">
-          <span class="eyebrow">{{ lobbyModes[lobby.mode] }}</span
+          <span class="platform-tag">{{ listingPlatform?.label ?? '平台未注明' }}</span
           ><span class="team-state">{{
             lobby.is_owner ? '我的招募' : lobby.is_claimed ? '已领码' : '招募中'
           }}</span>
         </div>
         <h2>{{ lobby.title }}</h2>
         <div class="team-tags">
+          <span>{{
+            listingPlatform && listingPlatform !== lobbyPlatforms.official
+              ? '平台组队'
+              : lobbyModes[lobby.mode]
+          }}</span>
           <span>{{ lobby.map || '地图不限' }}</span
           ><span>{{ lobby.skill_level || '水平不限' }}</span
           ><span v-if="lobby.region">{{ lobby.region }}</span>
         </div>
-        <p class="description card-description">
-          {{ lobby.description || '先看看队长的名片，认识下一位队友。' }}
-        </p>
+        <p v-if="notes" class="description card-description">{{ notes }}</p>
         <PlayerIdentity :player="lobby.owner" />
         <div class="team-capacity">
-          <strong
-            >{{ lobby.current_players }}<span> / {{ lobby.team_size }}</span></strong
-          >
+          <strong>
+            {{ lobby.current_players }}<span> / {{ lobby.team_size }}</span>
+            <small>游戏内 · 队长填报</small>
+          </strong>
           <div>
-            游戏内还缺 {{ lobby.slots_needed }} 人<small>{{ lobby.claim_count }} 人已领码</small>
+            缺 {{ lobby.slots_needed }} 人<small>{{ lobby.claim_count }} 人已领码</small>
           </div>
         </div>
         <div class="card-actions">
-          <button class="button secondary compact" @click="openDetail(lobby.id)">
-            {{ lobby.is_owner ? '管理车队' : lobby.is_claimed ? '查看组队码' : '查看详情' }}</button
-          ><button
-            v-if="!lobby.is_owner && !lobby.is_claimed"
-            class="button primary compact"
-            :disabled="busy || !lobby.can_claim"
-            @click="act(lobby, 'claim')"
-          >
-            {{ auth.user ? '领取组队码' : '登录后领码' }}</button
-          ><button
-            v-else-if="lobby.is_claimed"
-            class="button secondary compact"
-            :disabled="busy"
-            @click="act(lobby, 'cancel')"
-          >
-            取消领码</button
-          ><button v-else class="button secondary compact" @click="share(lobby.id)">
-            分享车队
+          <button class="button primary compact" @click="openDetail(lobby.id)">
+            {{ lobby.is_owner ? '管理招募' : lobby.is_claimed ? '查看组队码' : '查看招募' }}
           </button>
         </div>
       </article>
@@ -692,6 +775,11 @@ onBeforeUnmount(() => {
   border-radius: 4px;
   overflow-wrap: anywhere;
 }
+.platform-tag,
+.team-tags .platform-tag {
+  color: var(--orange);
+  font-weight: 700;
+}
 .description {
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -790,8 +878,11 @@ onBeforeUnmount(() => {
   border-radius: 7px;
   flex-wrap: wrap;
 }
-.claimant .player-identity {
+.claimant-identity {
   flex: 1;
+  min-width: 0;
+  display: grid;
+  gap: 6px;
 }
 .mine-label {
   color: var(--orange);
@@ -873,6 +964,8 @@ onBeforeUnmount(() => {
 }
 .team-capacity small {
   display: block;
+  font-size: 11px;
+  font-weight: 400;
   color: var(--muted);
   margin-top: 4px;
 }

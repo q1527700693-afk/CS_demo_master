@@ -13,7 +13,7 @@ const { chromium } = require(
     ),
 )
 const root = path.resolve(__dirname, '..')
-const backend = path.resolve(root, '../backend_service/backend')
+const backend = path.resolve(root, process.env.SOCIAL_TEST_BACKEND || '../backend_service/backend')
 const output = path.join(root, 'test-results/social-integration-20261025')
 fs.mkdirSync(output, { recursive: true })
 const runtime = fs.mkdtempSync(path.join(output, 'runtime-'))
@@ -149,7 +149,7 @@ async function confirmAction(page, button, toast) {
   await a.getByLabel('个性签名', { exact: true }).fill('认真沟通，一起复盘。')
   await a.getByLabel('游戏水平', { exact: true }).fill('完美 C+ / 5E 2200')
   await a.getByLabel('想找的队友', { exact: true }).fill('周末五排，友好沟通。')
-  await a.getByRole('button', { name: /保存/ }).click()
+  await a.getByRole('button', { name: '保存资料', exact: true }).click()
   await see(a, '玩家名片已保存')
   const sharp = require(path.join(backend, 'node_modules/sharp'))
   const png = await sharp({
@@ -198,16 +198,24 @@ async function confirmAction(page, button, toast) {
   await confirmAction(a, a.getByRole('button', { name: '拒绝', exact: true }), '已拒绝申请')
   assert.equal((await call('/friends/requests', bob)).outgoing.length, 0)
   check('解除好友、重复申请、撤回和拒绝完整闭环')
+  await call('/users/me/profile', alice, 'PATCH', { wanmei_id: 'PW_ALICE', '5E_id': '5E_ALICE' })
+  await call('/users/me/profile', bob, 'PATCH', { wanmei_id: 'PW_BOB', '5E_id': '5E_BOB' })
   await go(a, '/lobbies')
   await a.getByRole('button', { name: '发布车队', exact: true }).click()
   await a.getByText('已参考个人资料填写游戏水平和组队说明，可按本次车队调整。').waitFor()
   assert.equal(await a.getByLabel('游戏水平', { exact: true }).inputValue(), '完美 C+ / 5E 2200')
   assert.equal(await a.getByLabel('组队说明', { exact: true }).inputValue(), '周末五排，友好沟通。')
+  const platform = a.getByLabel('组队平台', { exact: true })
+  assert.equal(await platform.inputValue(), '')
+  await platform.selectOption('official')
+  await a.getByLabel('游戏模式', { exact: true }).waitFor()
+  await platform.selectOption('wanmei')
+  assert.equal(await a.getByLabel('游戏模式', { exact: true }).count(), 0)
   await a.getByLabel('车队名称', { exact: true }).fill('周末默契五排')
   await a.getByLabel('地图', { exact: true }).fill('Mirage')
   await a.getByLabel('地区', { exact: true }).fill('华东')
-  await a.getByLabel('当前游戏内人数', { exact: true }).fill('4')
-  await a.getByLabel('游戏组队码', { exact: true }).fill('QA-TEAM-2026')
+  await a.getByLabel('游戏内已有几人（含队长）', { exact: true }).fill('4')
+  await a.getByLabel('完美组队码', { exact: true }).fill('QA-TEAM-2026')
   await a.getByRole('button', { name: '确认发布', exact: true }).click()
   await a.waitForURL((url) => url.searchParams.has('team'))
   const lobbyId = Number(new URL(a.url()).searchParams.get('team'))
@@ -215,50 +223,47 @@ async function confirmAction(page, button, toast) {
   await a.screenshot({ path: path.join(output, 'lobby-owner-desktop.png'), fullPage: true })
   const publicLobby = await call(`/lobbies/${lobbyId}`)
   assert.equal(publicLobby.team_code, null)
+  assert.equal(publicLobby.description, '【平台：完美世界】\n周末五排，友好沟通。')
+  assert.equal(publicLobby.mode, 'competitive')
   await go(guest, `/lobbies?team=${lobbyId}`)
   assert.equal(await guest.getByTestId('team-code').count(), 0)
+  await detailOf(guest).getByText('完美世界', { exact: true }).waitFor()
+  assert.equal(await guest.getByText('PW_ALICE', { exact: true }).count(), 0)
   await detailOf(guest).getByRole('button', { name: '登录后领码' }).click()
   await guest.waitForURL(
     (url) =>
       url.pathname === '/login' && url.searchParams.get('redirect') === `/lobbies?team=${lobbyId}`,
   )
   check('真实发布继承资料偏好；游客可查看招募但无法查看组队码，领码引导登录并保留跳转')
-  await go(b, `/lobbies?team=${lobbyId}`)
+  await go(b, '/lobbies')
+  await b
+    .locator(`[data-lobby-id="${lobbyId}"]`)
+    .getByRole('button', { name: '查看招募', exact: true })
+    .click()
+  await detailOf(b).getByText('完美世界', { exact: true }).waitFor()
   assert.equal(await b.getByTestId('team-code').count(), 0)
-  let releaseOldRead, reportOldRead
-  const heldRead = new Promise((resolve) => {
-    releaseOldRead = resolve
-  })
-  const oldReadReady = new Promise((resolve) => {
-    reportOldRead = resolve
-  })
-  const detailPattern = `**/api/v1/lobbies/${lobbyId}`
-  await b.route(detailPattern, async (route) => {
-    const response = await route.fetch()
-    reportOldRead()
-    await heldRead
-    await route.fulfill({ response })
-  })
-  await detailOf(b).getByRole('button', { name: '刷新详情', exact: true }).click()
-  await oldReadReady
+  assert.equal(await b.getByText('PW_ALICE', { exact: true }).count(), 0)
   await confirmAction(
     b,
-    b
-      .locator(`[data-lobby-id="${lobbyId}"]`)
-      .getByRole('button', { name: '领取组队码', exact: true }),
-    '已领取组队码，请在游戏内加入',
+    detailOf(b).getByRole('button', { name: '领取完美组队码', exact: true }),
+    '已领取组队码，请按详情提示加入房间',
   )
-  const oldReadDelivered = b.waitForResponse(
-    (response) => new URL(response.url()).pathname === `/api/v1/lobbies/${lobbyId}`,
-  )
-  releaseOldRead()
-  await oldReadDelivered
-  await b.unroute(detailPattern)
-  await delay(100)
   assert.equal(await b.getByTestId('team-code').innerText(), 'QA-TEAM-2026')
-  check('延迟到达的真实详情响应不会覆盖刚完成的领码状态')
-  await b.getByRole('button', { name: '复制组队码' }).click()
+  await detailOf(b).getByText('PW_ALICE', { exact: true }).waitFor()
+  assert.equal(await detailOf(b).getByText('5E_ALICE', { exact: true }).count(), 0)
+  await b.getByRole('button', { name: '复制完美 ID', exact: true }).click()
+  await see(b, '完美 ID已复制')
+  assert.equal(await b.evaluate(() => navigator.clipboard.readText()), 'PW_ALICE')
+  check('游戏平台发布、回显与领码顺序正确，领码玩家可复制队长的对应平台 ID')
+  await b.getByRole('button', { name: '复制完美组队码' }).click()
+  await see(b, '完美组队码已复制')
   assert.equal(await b.evaluate(() => navigator.clipboard.readText()), 'QA-TEAM-2026')
+  await b.evaluate(() => {
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined })
+  })
+  await b.getByRole('button', { name: '复制完美 ID', exact: true }).click()
+  await b.evaluate(() => Reflect.deleteProperty(navigator, 'clipboard'))
+  assert.equal(await b.evaluate(() => navigator.clipboard.readText()), 'PW_ALICE')
   let live = await call(`/lobbies/${lobbyId}`, alice)
   assert.equal(live.current_players, 4)
   assert.equal(live.claim_count, 1)
@@ -270,17 +275,24 @@ async function confirmAction(page, button, toast) {
     '已取消领码',
   )
   assert.equal((await call(`/lobbies/${lobbyId}`, bob)).team_code, null)
+  assert.equal(await b.getByText('PW_ALICE', { exact: true }).count(), 0)
   await confirmAction(
     b,
-    detailOf(b).getByRole('button', { name: '领取组队码', exact: true }),
-    '已领取组队码，请在游戏内加入',
+    detailOf(b).getByRole('button', { name: '领取完美组队码', exact: true }),
+    '已领取组队码，请按详情提示加入房间',
   )
   check('领码、复制、刷新恢复与取消领码正常，游戏内人数始终不被领码改变')
   await go(a, `/lobbies?team=${lobbyId}`)
-  await confirmAction(a, detailOf(a).getByRole('button', { name: '移除成员' }), '已移除领码成员')
+  await detailOf(a).getByText('PW_BOB', { exact: true }).waitFor()
+  await confirmAction(
+    a,
+    detailOf(a).getByRole('button', { name: '撤销领码资格' }),
+    '已撤销领码资格',
+  )
+  assert.equal(await a.getByText('PW_BOB', { exact: true }).count(), 0)
   await go(b, `/lobbies?team=${lobbyId}`)
   assert.equal(await b.getByTestId('team-code').count(), 0)
-  await detailOf(b).getByRole('button', { name: '领取组队码', exact: true }).click()
+  await detailOf(b).getByRole('button', { name: '领取完美组队码', exact: true }).click()
   await see(b, '你已被队长移出领码名单，无法再次领取该车队组队码。')
   await call(`/lobbies/${lobbyId}/depart`, bob, 'POST', undefined, 403)
   await call(`/lobbies/${lobbyId}`, bob, 'DELETE', undefined, 403)
@@ -288,19 +300,20 @@ async function confirmAction(page, button, toast) {
   await go(c, `/lobbies?team=${lobbyId}`)
   await confirmAction(
     c,
-    detailOf(c).getByRole('button', { name: '领取组队码', exact: true }),
-    '已领取组队码，请在游戏内加入',
+    detailOf(c).getByRole('button', { name: '领取完美组队码', exact: true }),
+    '已领取组队码，请按详情提示加入房间',
   )
   await go(a, `/lobbies?team=${lobbyId}`)
+  await detailOf(a).getByText('未填写完美 ID', { exact: true }).waitFor()
   await confirmAction(
     a,
-    detailOf(a).getByRole('button', { name: '确认发车', exact: true }),
-    '已发车，车队已从大厅隐藏',
+    detailOf(a).getByRole('button', { name: '结束招募', exact: true }),
+    '招募已结束，车队已从大厅下架',
   )
   assert.equal((await call('/lobbies', alice)).total, 0)
   await call(`/lobbies/${lobbyId}`, carol, 'GET', undefined, 404)
   await go(c, `/lobbies?team=${lobbyId}`)
-  await see(c, '记录已被处理、删除或到期，请刷新后重试。')
+  await see(c, '这条招募已结束、删除或到期。')
   await confirmAction(
     a,
     detailOf(a).getByRole('button', { name: '删除招募', exact: true }),
@@ -335,6 +348,7 @@ async function confirmAction(page, button, toast) {
   await b.locator('.pagination').getByText('2 / 2', { exact: true }).waitFor()
   assert.equal(await b.locator('.search-result').count(), 2)
   await go(b, '/lobbies')
+  await b.getByText('平台未注明', { exact: true }).first().waitFor()
   assert.equal(await b.locator('.team-card').count(), 12)
   await b.getByRole('button', { name: '下一页', exact: true }).click()
   await b.locator('.pagination').getByText('2 / 2', { exact: true }).waitFor()

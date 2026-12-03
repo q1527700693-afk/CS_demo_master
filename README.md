@@ -6,6 +6,7 @@ CS Demo Master is a Vue 3, Vite, and TypeScript workspace for reviewing CS2 matc
 
 - The overview has a simpler layout and shorter copy. Use the sidebar to switch between light and dark themes. The browser remembers the selection, and the startup screen uses it from the first frame.
 - The overview shows the signed-in player's personal bests for five training modes, using results recorded for that account in the current browser. The training results section has been removed from public player profiles.
+- Lobby posts identify the platform before users claim a code, show open slots and claim counts separately, and let the captain and claimants copy teammates' saved IDs for that platform. The change uses the existing lobby and player-card APIs. Verification passed 95 frontend tests and 14 browser integration checks.
 - See the [release history](docs/RELEASE.md) for earlier changes.
 
 ### Earlier releases
