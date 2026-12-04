@@ -84,6 +84,17 @@ Not implemented yet:
   [Dust2 Tactical Engine section](#dust2-tactical-engine--dust2-战术引擎) and
   [docs/weapon-economy-highlights.md](docs/weapon-economy-highlights.md).
 
+### Sprint delivery documents
+
+- Added two delivery/issue drafts under `docs/submissions/`:
+  - `01-ai-evidence-and-flash-context.md`
+  - `02-dust2-tactical-engine-and-weapon-impact.md`
+- Added the two provided development photos under
+  `docs/submissions/assets/`.
+- Real before/after feature screenshots still need to be captured from the
+  running UI; the documents contain explicit placeholders rather than
+  fabricated screenshots.
+
 ### Commit checklist
 
 ```text
