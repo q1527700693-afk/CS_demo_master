@@ -186,18 +186,33 @@ export function reviewFocus(
   return allFindings
     .filter((f) => {
       if (!['team_flash', 'self_flash'].includes(f.rule_id)) return true
-      const e = f.evidence_ids.map((id) => index.get(id)).find(Boolean)
-      const duration = e?.data.record?.duration ?? e?.data.duration_seconds
-      return typeof duration !== 'number' || duration >= MIN_EFFECTIVE_BLIND_SECONDS
+      const durations = f.evidence_ids
+        .map((id) => index.get(id))
+        .filter((e): e is ReplayEvent => Boolean(e))
+        .map((e) => e.data.record?.duration ?? e.data.duration_seconds)
+        .filter((value): value is number => typeof value === 'number')
+      // A grouped finding may contain one short and one effective blind. Keep
+      // the finding when any linked blind meets the product threshold.
+      return !durations.length || Math.max(...durations) >= MIN_EFFECTIVE_BLIND_SECONDS
     })
     .map((f) => {
-      const event = f.evidence_ids.map((id) => index.get(id)).find(Boolean)
+      const evidence = f.evidence_ids
+        .map((id) => index.get(id))
+        .filter((e): e is ReplayEvent => Boolean(e))
+      const event = evidence[0]
       const copy = reviewRules[f.rule_id]
-      const duration = event?.data.record?.duration
+      const duration = evidence
+        .map((e) => e.data.record?.duration ?? e.data.duration_seconds)
+        .find((value): value is number => typeof value === 'number')
       let observation = f.observation
+      // The backend's grouped observation contains enemy/team/self context and
+      // all evidence IDs. Only fall back to a single-event sentence for old
+      // reports that did not provide that context.
+      const hasGroupedContext = /同颗闪|疑似同一颗闪/.test(observation)
       if (
         (f.rule_id === 'team_flash' || f.rule_id === 'self_flash') &&
-        typeof duration === 'number'
+        typeof duration === 'number' &&
+        !hasGroupedContext
       ) {
         const victim = event?.data.record?.victim_name
         observation = `${typeof victim === 'string' ? victim : f.rule_id === 'self_flash' ? '自己' : '队友'} 被致盲 ${duration.toFixed(2)} 秒`

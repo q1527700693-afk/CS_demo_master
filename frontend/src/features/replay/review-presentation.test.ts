@@ -82,6 +82,31 @@ describe('review facts and localized presentation', () => {
     expect(events).toHaveLength(2) // short flash remains in raw evidence
     expect(focuses[0]!.action).not.toMatch(/可能|不代表|是否失误/)
   })
+  it('preserves grouped flash context and every linked blind evidence id', () => {
+    const events = ['blind_0038', 'blind_0039'].map((event_id, i) => ({
+      event_id,
+      type: 'blind',
+      round_num: 3,
+      tick: 100 + i,
+      data: { record: { duration: i ? 2.2 : 0.91, victim_name: i ? '队友甲' : '自己' } },
+    })) as ReplayEvent[]
+    const details = {
+      findings: [
+        {
+          finding_id: 'self_flash:3:100',
+          rule_id: 'self_flash',
+          round_num: 3,
+          tick: 100,
+          evidence_ids: ['blind_0038', 'blind_0039'],
+          observation: '自身被自己的闪光影响 0.91 秒。同颗闪记录：敌人 无记录；队友 队友甲 2.2 秒；自身 0.91 秒。',
+        },
+      ],
+    } as ReplayDetails
+    const focus = reviewFocus(report, details, events)[0]!
+    expect(focus.observation).toContain('同颗闪记录')
+    expect(focus.observation).toContain('队友甲 2.2 秒')
+    expect(focus.evidenceIds).toEqual(['blind_0038', 'blind_0039'])
+  })
   it('lists actual unused inventory without inventing counts or fault judgments', () => {
     const event = {
       event_id: 'death',

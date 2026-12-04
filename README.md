@@ -51,6 +51,9 @@ Not implemented yet:
 - Only blinds with `duration >= 0.5s` participate in flash findings; shorter
   micro-blinds remain queryable raw evidence but cannot become a training
   finding or a hard attribution.
+- The web report preserves the backend's grouped flash observation instead of
+  overwriting it with the first victim's duration; the 0.5s threshold now uses
+  the strongest linked blind in a group.
 - Death snapshot `sampled_tick` values are checked against the death tick; a
   lag greater than 8 ticks adds a data-quality warning and prevents direct
   reload/utility attribution.
@@ -91,9 +94,10 @@ Not implemented yet:
   - `02-dust2-tactical-engine-and-weapon-impact.md`
 - Added the two provided development photos under
   `docs/submissions/assets/`.
-- Real before/after feature screenshots still need to be captured from the
-  running UI; the documents contain explicit placeholders rather than
-  fabricated screenshots.
+- Captured real after-fix screenshots from the running UI:
+  grouped flash evidence and the Dust2 tactical-analysis tab. No old UI
+  screenshot was retained, so the submission follows the template's
+  "after-only if no before screenshot" rule.
 
 ### Commit checklist
 

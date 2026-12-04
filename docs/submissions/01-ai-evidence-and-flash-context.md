@@ -92,18 +92,18 @@
 
 ### 功能截图
 
-> 功能截图必须是真实页面/报告截图，不能用开发照片代替。  
-> 改前：旧的 AI 建议只显示单条 blind，容易写成“自闪=坏操作”。  
-> 改后：显示同颗闪的敌人/队友/自己 duration、全部 evidence_ids，以及“不代表一定是坏操作”的提示。
+改前没有保留可用的旧页面截图；按交付模板“没有改前截图可只交改后截图”的规则，提交改后真实报告截图。
 
-建议补两张：
+![改后：同一颗闪的上下文与全部证据](assets/ai-evidence-after.png)
 
-```text
-assets/ai-evidence-before.png
-assets/ai-evidence-after.png
-```
+截图里可以看到：
 
-当前先把前后行为记录为可核对的文本：
+- 同一颗闪同时致盲敌人、队友和自身；
+- 每条 duration 都列出来；
+- 明确提示不能仅凭自闪判断坏操作；
+- 复盘的 evidence IDs 现在是同一颗闪的整组记录，而不是单条 `blind_*`。
+
+可核对的文本：
 
 ```text
 before:
@@ -124,7 +124,7 @@ observation = "敌人/队友/自身 duration + 同一颗闪上下文 + 不要过
 ```text
 已完成：规则实现、AI prompt 约束、相关后端测试
 花了：待填
-还需要：真实页面截图、GitHub Issue、commit 推送
+还需要：GitHub Issue、commit 推送
 遇到的困难：
 - CS2 Demo 的 blind 记录没有稳定的 flash entity_id，同一颗闪只能先用
   round + attacker + tick 窗口做启发式聚合。
