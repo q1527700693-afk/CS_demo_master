@@ -48,6 +48,9 @@ Not implemented yet:
   that flash and states the enemy/teammate/self effects and durations.
 - A self-flash alone is explicitly marked as context requiring review; the AI
   prompt forbids concluding that it was a bad play without the grouped effects.
+- Only blinds with `duration >= 0.5s` participate in flash findings; shorter
+  micro-blinds remain queryable raw evidence but cannot become a training
+  finding or a hard attribution.
 - Death snapshot `sampled_tick` values are checked against the death tick; a
   lag greater than 8 ticks adds a data-quality warning and prevents direct
   reload/utility attribution.

@@ -22,6 +22,7 @@ const UTILITY_WEAPONS = new Set([
     'hegrenade', 'flashbang', 'smokegrenade', 'molotov', 'incgrenade', 'decoy'
 ]);
 const MAX_FINDINGS = 400;
+const MIN_EFFECTIVE_BLIND_SECONDS = 0.5;
 const MAX_SAMPLES_PER_ROUND = 20000;
 const MAX_TRAJECTORY_ROUNDS = 64;
 
@@ -208,7 +209,7 @@ function deathFindings(payload, targetId) {
 
 function flashGroups(payload) {
     const blinds = (payload.blinds || [])
-        .filter((blind) => Number(blind.duration) > 0)
+        .filter((blind) => Number(blind.duration) >= MIN_EFFECTIVE_BLIND_SECONDS)
         .sort((a, b) => Number(a.round_num) - Number(b.round_num) || Number(a.tick) - Number(b.tick));
     const groups = [];
     for (const blind of blinds) {
