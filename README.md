@@ -95,9 +95,10 @@ Not implemented yet:
 - Added the two provided development photos under
   `docs/submissions/assets/`.
 - Captured real after-fix screenshots from the running UI:
-  grouped flash evidence and the Dust2 tactical-analysis tab. No old UI
-  screenshot was retained, so the submission follows the template's
-  "after-only if no before screenshot" rule.
+  grouped flash evidence and the Dust2 tactical-analysis tab. The final
+  screenshots were recaptured from `http://120.27.206.217/` after deploying
+  the latest frontend and backend. No old UI screenshot was retained, so the
+  submission follows the template's "after-only if no before screenshot" rule.
 
 ### Commit checklist
 
